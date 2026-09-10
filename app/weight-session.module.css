@@ -1,0 +1,1196 @@
+.dashboard {
+  --weight-ink: #171717;
+  --weight-paper: #f3f0e8;
+  --weight-red: #f0462f;
+  padding: clamp(54px, 8vw, 110px) 0 clamp(80px, 11vw, 150px);
+  border-top: 2px solid var(--weight-ink);
+  color: var(--weight-ink);
+}
+
+.compact {
+  min-width: 0;
+  padding: 28px 0 42px clamp(24px, 3vw, 42px);
+  border-top: 0;
+}
+
+.compact .header {
+  margin-bottom: 30px;
+}
+
+.compact .header h2 {
+  font-size: clamp(42px, 4.6vw, 64px);
+}
+
+.compact .sessionTabs {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.compact .sessionTabs button:nth-child(2) {
+  border-right: 0;
+}
+
+.compact .sessionTabs button:nth-child(-n + 2) {
+  border-bottom: 1px solid var(--weight-ink);
+}
+
+.compact .sessionLayout {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  min-height: 0;
+  padding-top: 28px;
+}
+
+.compact .plateStage {
+  min-height: clamp(360px, 37vw, 500px);
+}
+
+.compact .plateObject {
+  width: min(91%, 470px);
+}
+
+.compact .exercisePanel {
+  padding-top: 18px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 34px;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .18em;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: clamp(52px, 7vw, 96px);
+  font-weight: 950;
+  line-height: .82;
+  letter-spacing: -.075em;
+}
+
+.tally {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 3px;
+  text-align: right;
+}
+
+.tally strong {
+  font-size: 38px;
+  line-height: 1;
+  letter-spacing: -.065em;
+}
+
+.tally span {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .13em;
+}
+
+.sessionTabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--weight-ink);
+  border-bottom: 1px solid var(--weight-ink);
+}
+
+.sessionTabs button {
+  display: grid;
+  gap: 5px;
+  min-height: 65px;
+  padding: 13px 16px;
+  border: 0;
+  border-right: 1px solid var(--weight-ink);
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .06em;
+  text-align: left;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+
+.sessionTabs button:last-child {
+  border-right: 0;
+}
+
+.sessionTabs button span {
+  color: #77746d;
+  font-size: 8px;
+  letter-spacing: .16em;
+}
+
+.sessionTabs button:hover,
+.sessionTabs .activeTab {
+  background: var(--weight-ink);
+  color: var(--weight-paper);
+}
+
+.sessionTabs .activeTab span {
+  color: var(--weight-paper);
+  opacity: .6;
+}
+
+.sessionLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(330px, .92fr);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: center;
+  min-height: 650px;
+  padding-top: clamp(38px, 6vw, 74px);
+}
+
+.plateStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 590px;
+  isolation: isolate;
+}
+
+.plateStage::before {
+  position: absolute;
+  width: min(78%, 470px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(23, 23, 23, .14);
+  border-radius: 50%;
+  content: "";
+}
+
+.plateObject {
+  position: relative;
+  width: min(92%, 570px);
+  aspect-ratio: 1;
+  transform: rotate(0deg);
+  transform-origin: center;
+  transition: transform .65s cubic-bezier(.2, .8, .2, 1),
+    filter .4s ease;
+  will-change: transform;
+}
+
+.ghostPlate,
+.colourPlate,
+.plateFace {
+  position: absolute;
+  inset: 0;
+}
+
+.ghostPlate {
+  filter: grayscale(1);
+  opacity: .18;
+}
+
+.colourPlate {
+  overflow: hidden;
+  clip-path: inset(0 calc(100% - var(--plate-progress)) 0 0);
+  transition: clip-path .75s cubic-bezier(.2, .8, .2, 1);
+}
+
+.plateFace {
+  display: grid;
+  place-items: center;
+}
+
+.plateImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 24px rgba(23, 23, 23, .12));
+}
+
+.plateCopy {
+  position: absolute;
+  inset: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #f5f2e9;
+  text-align: center;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .32);
+}
+
+.plateKicker {
+  margin-bottom: 5px;
+  font-size: clamp(5px, .58vw, 8px);
+  font-weight: 900;
+  letter-spacing: .17em;
+}
+
+.plateCopy > strong {
+  margin-bottom: clamp(7px, 1vw, 13px);
+  font-size: clamp(15px, 2.2vw, 30px);
+  line-height: .92;
+  letter-spacing: -.055em;
+}
+
+.plateExercises {
+  display: grid;
+  width: 100%;
+  gap: clamp(2px, .45vw, 5px);
+}
+
+.plateExercises span {
+  display: grid;
+  grid-template-columns: 13px 1fr 13px;
+  align-items: center;
+  font-size: clamp(6px, .75vw, 10px);
+  font-weight: 900;
+  letter-spacing: .045em;
+}
+
+.plateExercises span::after {
+  content: "";
+}
+
+.plateExercises i {
+  font-style: normal;
+  opacity: .75;
+}
+
+.plateExercises .plateExerciseDone {
+  color: #fff;
+}
+
+.platePercent {
+  margin-top: clamp(8px, 1vw, 12px);
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, .45);
+  font-size: clamp(7px, .7vw, 10px);
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+
+.complete .plateObject {
+  filter: drop-shadow(0 0 22px rgba(240, 70, 47, .36));
+  transform: rotate(45deg);
+  animation: plateCompleteSpin 1.15s cubic-bezier(.32, .02, .2, 1) both;
+}
+
+.complete::after {
+  position: absolute;
+  z-index: -1;
+  width: min(70%, 420px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 142, .72), transparent 68%);
+  content: "";
+  animation: completionGlow 1.45s ease-out both;
+}
+
+.sparkles {
+  position: absolute;
+  inset: 8%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sparkles i {
+  position: absolute;
+  display: none;
+  width: 9px;
+  height: 9px;
+  background: #ffb526;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+}
+
+.sparkles i:nth-child(1) { top: 10%; left: 22%; }
+.sparkles i:nth-child(2) { top: 23%; right: 8%; animation-delay: .12s; }
+.sparkles i:nth-child(3) { right: 15%; bottom: 17%; animation-delay: .3s; }
+.sparkles i:nth-child(4) { bottom: 4%; left: 32%; animation-delay: .18s; }
+.sparkles i:nth-child(5) { top: 42%; left: 4%; animation-delay: .38s; }
+.sparkles i:nth-child(6) { top: 3%; right: 35%; animation-delay: .48s; }
+
+.complete .sparkles i {
+  display: block;
+  animation-name: sparkleBurst;
+  animation-duration: 1.05s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.exercisePanel {
+  min-width: 0;
+}
+
+.exerciseHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.exerciseHeading p {
+  margin: 0 0 7px;
+  color: #77746d;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.exerciseHeading h3 {
+  margin: 0;
+  font-size: clamp(34px, 4vw, 56px);
+  line-height: .88;
+  letter-spacing: -.06em;
+}
+
+.exerciseHeading > span {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -.05em;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 5px;
+  margin-bottom: 18px;
+  background: rgba(23, 23, 23, .13);
+  overflow: hidden;
+}
+
+.progressTrack i {
+  display: block;
+  height: 100%;
+  background: var(--weight-red);
+  transition: width .55s cubic-bezier(.2, .8, .2, 1);
+}
+
+.exerciseList {
+  border-top: 1px solid var(--weight-ink);
+}
+
+.exerciseRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px 34px 34px;
+  align-items: center;
+  width: 100%;
+  min-height: 67px;
+  border-bottom: 1px solid rgba(23, 23, 23, .38);
+  background: transparent;
+  color: inherit;
+  transition: background .2s ease, color .2s ease;
+}
+
+.exerciseRow:hover {
+  background: rgba(23, 23, 23, .055);
+}
+
+.exerciseToggle {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding: 10px 8px 10px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.exerciseIndex {
+  color: #77746d;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.exerciseName {
+  overflow: hidden;
+  font-size: clamp(13px, 1.25vw, 16px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: .01em;
+}
+
+.prescription {
+  color: #77746d;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.exerciseList .exerciseDone {
+  background: var(--weight-ink);
+  color: var(--weight-paper);
+}
+
+.exerciseDone .exerciseIndex,
+.exerciseDone .prescription {
+  color: var(--weight-paper);
+  opacity: .65;
+}
+
+.weightField {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: #77746d;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.setSummary {
+  display: grid;
+  align-content: center;
+  justify-items: end;
+  align-self: stretch;
+  gap: 1px;
+  padding: 7px 5px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.setSummary strong {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.setSummary span {
+  color: #77746d;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.exerciseDone .setSummary span { color: var(--weight-paper); opacity: .65; }
+.setSummary:hover strong { color: var(--weight-red); }
+
+.weightField input {
+  width: 46px;
+  min-height: 34px;
+  padding: 5px 4px;
+  border: 1px solid rgba(23, 23, 23, .35);
+  border-radius: 0;
+  background: rgba(255, 255, 255, .25);
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
+}
+
+.weightField input:focus-visible,
+.infoButton:focus-visible,
+.alternateButton:focus-visible,
+.guideClose:focus-visible {
+  outline: 2px solid var(--weight-red);
+  outline-offset: 2px;
+}
+
+.exerciseDone .weightField,
+.exerciseDone .weightField input {
+  color: var(--weight-paper);
+}
+
+.exerciseDone .weightField input {
+  border-color: rgba(243, 240, 232, .45);
+  background: rgba(243, 240, 232, .08);
+}
+
+.weightField input::placeholder {
+  color: currentColor;
+  opacity: .5;
+}
+
+.infoButton {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.infoButton:hover {
+  background: var(--weight-red);
+  border-color: var(--weight-red);
+  color: #fff;
+}
+
+.infoSpacer { width: 24px; }
+
+.moreButton {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.moreButton:hover { color: var(--weight-red); }
+
+.exerciseControls {
+  grid-column: 1 / -1;
+  display: block;
+  min-width: 0;
+  padding: 0 34px 16px 42px;
+}
+
+.setLogger {
+  display: grid;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.setLoggerHeading,
+.setActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.setLoggerHeading > span {
+  color: #77746d;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .11em;
+}
+
+.setLoggerHeading > strong {
+  color: var(--weight-red);
+  font-size: 9px;
+  letter-spacing: .04em;
+  text-align: right;
+}
+
+.setLoggerHeading small {
+  display: block;
+  margin-top: 2px;
+  color: #77746d;
+  font-size: 7px;
+}
+
+.exerciseDone .setLoggerHeading > span,
+.exerciseDone .setLoggerHeading small { color: var(--weight-paper); opacity: .65; }
+
+.setGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid currentColor;
+}
+
+.setGrid > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  min-width: 0;
+  padding: 9px;
+}
+
+.setGrid > div + div { border-left: 1px solid currentColor; }
+
+.setGrid > div > span {
+  grid-column: 1 / -1;
+  margin-bottom: 5px;
+  color: #77746d;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.setGrid label {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.setGrid input {
+  width: 48px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.setGrid input:focus-visible { outline: 2px solid var(--weight-red); outline-offset: 2px; }
+.setGrid label small { margin-left: 3px; font-size: 7px; font-weight: 900; }
+
+.setGrid button {
+  align-self: end;
+  min-height: 26px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 7px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.setGrid button:disabled { cursor: not-allowed; opacity: .3; }
+.setGrid .setDone { background: rgba(240, 70, 47, .13); }
+.setGrid .setDone button { border-color: var(--weight-red); background: var(--weight-red); color: #fff; }
+
+.restTimer {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 7px 10px 10px;
+  overflow: hidden;
+  background: var(--weight-red);
+  color: #fff;
+}
+
+.restTimer span { font-size: 8px; font-weight: 900; letter-spacing: .08em; }
+.restTimer strong { font-size: 24px; letter-spacing: -.04em; }
+.restTimer button { border: 0; background: transparent; color: #fff; font-size: 8px; font-weight: 900; cursor: pointer; }
+.restTimer i { position: absolute; bottom: 0; left: 0; height: 4px; background: #fff; transition: width .25s linear; }
+.restTimer.restReady { background: #198754; }
+
+.alternateButton {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+
+.alternateButton:hover {
+  background: var(--weight-red);
+  border-color: var(--weight-red);
+  color: #fff;
+}
+
+.removeButton {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+
+.removeButton:hover {
+  border-color: var(--weight-red);
+  background: var(--weight-red);
+  color: #fff;
+}
+
+.addExerciseButton {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--weight-ink);
+  background: transparent;
+  color: inherit;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.addExerciseButton:hover {
+  background: var(--weight-red);
+  color: #fff;
+}
+
+.weightHistory {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  min-width: 0;
+}
+
+.weightHistory > span {
+  display: grid;
+  gap: 2px;
+  color: #77746d;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-align: right;
+}
+
+.weightHistory strong {
+  color: var(--weight-ink);
+  font-size: 9px;
+}
+
+.exerciseDone .weightHistory > span,
+.exerciseDone .weightHistory strong {
+  color: var(--weight-paper);
+}
+
+.exerciseDone .weightHistory > span { opacity: .68; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.guideBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(23, 23, 23, .72);
+  backdrop-filter: blur(7px);
+}
+
+.guideDialog {
+  position: relative;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  width: min(760px, 100%);
+  max-height: min(720px, calc(100vh - 48px));
+  overflow: auto;
+  border: 1px solid var(--weight-ink);
+  background: var(--weight-paper);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .28);
+}
+
+.guideDialog.addDialog {
+  display: block;
+  width: min(520px, 100%);
+}
+
+.addExerciseForm {
+  display: grid;
+  gap: 20px;
+  padding: 42px clamp(24px, 6vw, 52px) 46px;
+}
+
+.addExerciseForm > p {
+  margin: 0 48px -10px 0;
+  color: #77746d;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .13em;
+}
+
+.addExerciseForm h3 {
+  margin: 0;
+  font-size: clamp(42px, 8vw, 66px);
+  line-height: .86;
+  letter-spacing: -.065em;
+}
+
+.addExerciseForm label {
+  display: grid;
+  gap: 7px;
+  color: #77746d;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.addExerciseForm label > small {
+  color: #77746d;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+.addExerciseForm select,
+.addExerciseForm input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--weight-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--weight-ink);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.addExerciseForm fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--weight-ink);
+}
+
+.addExerciseForm legend {
+  margin-bottom: 7px;
+  padding: 0;
+  color: #77746d;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.addExerciseForm fieldset button {
+  min-height: 42px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.addExerciseForm fieldset button + button {
+  border-left: 1px solid var(--weight-ink);
+}
+
+.addExerciseForm fieldset .metricActive {
+  background: var(--weight-ink);
+  color: var(--weight-paper);
+}
+
+.confirmAddButton {
+  min-height: 48px;
+  border: 1px solid var(--weight-ink);
+  background: var(--weight-red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+
+.guideClose {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--weight-ink);
+  border-radius: 50%;
+  background: var(--weight-paper);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.guideMedia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  padding: 28px 20px;
+  border-right: 1px solid var(--weight-ink);
+  background: #fff;
+}
+
+.guideMedia img {
+  display: block;
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+}
+
+.guideMedia a {
+  margin-top: 16px;
+  color: #77746d;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-decoration: none;
+}
+
+.guideCopy {
+  padding: 44px clamp(28px, 5vw, 52px) 38px;
+}
+
+.guideCopy > p {
+  margin: 0 0 9px;
+  color: #77746d;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .13em;
+}
+
+.guideCopy h3 {
+  max-width: 420px;
+  margin: 0 42px 24px 0;
+  font-size: clamp(34px, 5vw, 54px);
+  line-height: .88;
+  letter-spacing: -.055em;
+  text-transform: uppercase;
+}
+
+.guideCopy dl {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 26px;
+  padding: 14px 0;
+  border-top: 1px solid;
+  border-bottom: 1px solid;
+}
+
+.guideCopy dl div {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 12px;
+}
+
+.guideCopy dt,
+.guideCopy dd {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.guideCopy dt {
+  color: #77746d;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.guideCopy ol {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 28px;
+  padding-left: 20px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.datasetLink {
+  color: inherit;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.hint {
+  max-width: 360px;
+  margin: 18px 0 0;
+  color: #77746d;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+@keyframes plateCompleteSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  72% { transform: rotate(390deg) scale(1.045); }
+  100% { transform: rotate(405deg) scale(1); }
+}
+
+@keyframes sparkleBurst {
+  0% { opacity: 0; transform: scale(.2) rotate(0deg); }
+  35% { opacity: 1; transform: scale(1.8) rotate(70deg); }
+  100% { opacity: 0; transform: scale(.5) rotate(120deg); }
+}
+
+@keyframes completionGlow {
+  0% { opacity: 0; transform: scale(.55); }
+  45% { opacity: 1; }
+  100% { opacity: .38; transform: scale(1.22); }
+}
+
+@media (max-width: 820px) {
+  .header {
+    align-items: flex-start;
+  }
+
+  .sessionTabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sessionTabs button:nth-child(2) {
+    border-right: 0;
+  }
+
+  .sessionTabs button:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--weight-ink);
+  }
+
+  .sessionLayout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .plateStage {
+    min-height: min(92vw, 610px);
+  }
+
+  .plateObject {
+    width: min(94%, 570px);
+  }
+
+  .exercisePanel {
+    padding-top: 28px;
+  }
+
+  .plateKicker {
+    font-size: clamp(5px, 1.15vw, 8px);
+  }
+
+  .plateCopy > strong {
+    font-size: clamp(15px, 4.4vw, 28px);
+  }
+
+  .plateExercises span {
+    font-size: clamp(6px, 1.55vw, 10px);
+  }
+}
+
+@media (max-width: 760px) {
+  .compact {
+    padding: 46px 0 70px;
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard {
+    padding-top: 46px;
+  }
+
+  .header {
+    display: grid;
+    margin-bottom: 27px;
+  }
+
+  .header h2 {
+    font-size: clamp(48px, 16vw, 70px);
+  }
+
+  .tally {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    text-align: left;
+  }
+
+  .tally strong {
+    font-size: 28px;
+  }
+
+  .sessionTabs button {
+    min-height: 60px;
+    padding: 11px;
+    font-size: 9px;
+  }
+
+  .plateStage {
+    min-height: 94vw;
+  }
+
+  .plateObject {
+    width: 106%;
+  }
+
+  .exerciseHeading h3 {
+    font-size: 38px;
+  }
+
+  .exerciseRow {
+    grid-template-columns: minmax(0, 1fr) 68px 30px 28px;
+    min-height: 61px;
+  }
+
+  .exerciseToggle {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .exerciseControls {
+    padding: 0 28px 10px 34px;
+  }
+
+  .setGrid { grid-template-columns: 1fr; }
+  .setGrid > div + div { border-top: 1px solid currentColor; border-left: 0; }
+  .setLoggerHeading { align-items: flex-start; }
+
+  .weightHistory { gap: 8px; }
+
+  .prescription {
+    display: none;
+  }
+
+  .guideBackdrop { padding: 12px; }
+
+  .guideDialog {
+    grid-template-columns: 1fr;
+    max-height: calc(100vh - 24px);
+  }
+
+  .guideMedia {
+    min-height: 225px;
+    border-right: 0;
+    border-bottom: 1px solid var(--weight-ink);
+  }
+
+  .guideCopy { padding: 32px 24px; }
+
+  .guideCopy h3 {
+    margin-right: 36px;
+    font-size: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plateObject,
+  .colourPlate,
+  .progressTrack i,
+  .exerciseRow,
+  .sessionTabs button {
+    transition: none;
+  }
+
+  .complete .plateObject {
+    animation: none;
+    transform: rotate(45deg);
+  }
+
+  .complete .sparkles i,
+  .complete::after {
+    animation: none;
+  }
+}

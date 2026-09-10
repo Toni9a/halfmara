@@ -1,0 +1,25 @@
+# Local build and dependency state
+.next
+node_modules
+tsconfig.tsbuildinfo
+.DS_Store
+.sites-runtime
+
+# Local secrets are configured in Vercel, never uploaded
+.env*
+!.env.example
+*.pem
+
+# Shortcut source/build artifacts and internal working notes
+shortcuts
+tmp
+scripts
+docs
+CODEX-HANDOFF.md
+
+# Non-runtime project material
+tests
+examples
+build
+worker
+README.md

@@ -1,0 +1,336 @@
+.publicShell {
+  --paper: #f3f0e8;
+  --ink: #171717;
+  --muted: #77746d;
+  --red: #f0462f;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.publicNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 70px;
+  padding: 0 clamp(24px, 5vw, 76px);
+  border-bottom: 1px solid var(--ink);
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: .13em;
+}
+
+.publicNav a { color: inherit; text-decoration: none; }
+.publicNav span { color: var(--muted); }
+
+.directoryHero,
+.profileHero {
+  padding: clamp(72px, 11vw, 160px) clamp(24px, 6vw, 92px) clamp(64px, 9vw, 120px);
+  border-bottom: 1px solid var(--ink);
+}
+
+.directoryHero p,
+.profileHero p,
+.exerciseCopy p {
+  margin: 0 0 19px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.directoryHero h1,
+.profileHero h1 {
+  max-width: 1100px;
+  margin: 0;
+  font-size: clamp(72px, 14vw, 205px);
+  font-weight: 950;
+  line-height: .76;
+  letter-spacing: -.085em;
+  text-transform: uppercase;
+}
+
+.directoryHero > span,
+.profileHero > div > span {
+  display: block;
+  margin-top: 38px;
+  color: var(--muted);
+  font-size: clamp(14px, 1.5vw, 20px);
+  font-weight: 700;
+}
+
+.profileHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(330px, .65fr);
+  gap: clamp(40px, 8vw, 130px);
+  align-items: end;
+}
+
+.profileHero h1 { font-size: clamp(76px, 13vw, 190px); }
+
+.heroStats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+}
+
+.heroStats div {
+  display: grid;
+  min-height: 130px;
+  padding: 20px;
+  border-right: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.heroStats strong {
+  font-size: clamp(38px, 4vw, 62px);
+  line-height: 1;
+  letter-spacing: -.06em;
+}
+
+.heroStats span,
+.profileCard small {
+  align-self: end;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 950;
+  letter-spacing: .13em;
+}
+
+.profileDirectory,
+.progressSection,
+.splitSection,
+.exerciseSection,
+.runsSection {
+  padding: clamp(60px, 8vw, 110px) clamp(24px, 6vw, 92px);
+  border-bottom: 1px solid var(--ink);
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(34px, 5vw, 70px);
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  font-size: clamp(34px, 5.8vw, 82px);
+  line-height: .86;
+  letter-spacing: -.065em;
+}
+
+.sectionHeading > span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: .13em;
+}
+
+.profileGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+}
+
+.profileCard {
+  display: grid;
+  min-height: 390px;
+  padding: clamp(24px, 3.4vw, 48px);
+  border-right: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  color: inherit;
+  text-decoration: none;
+  transition: background .2s ease, color .2s ease;
+}
+
+.profileCard:hover { background: var(--ink); color: var(--paper); }
+.profileCard > span { font-size: 11px; font-weight: 950; }
+.profileCard h3 { margin: 46px 0; font-size: clamp(44px, 5vw, 72px); letter-spacing: -.065em; text-transform: uppercase; }
+.profileCard > div { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; align-items: baseline; }
+.profileCard > div strong { font-size: 27px; }
+.profileCard b { align-self: end; font-size: 11px; letter-spacing: .09em; }
+
+.emptyProfiles {
+  display: grid;
+  gap: 10px;
+  min-height: 180px;
+  place-content: center;
+  border: 1px solid var(--ink);
+  text-align: center;
+}
+
+.emptyProfiles strong { font-size: 19px; }
+.emptyProfiles span { color: var(--muted); font-size: 12px; }
+
+.weekChart {
+  display: flex;
+  gap: clamp(8px, 1.3vw, 18px);
+  align-items: end;
+  min-height: 330px;
+  overflow-x: auto;
+  padding: 0 0 16px;
+}
+
+.weekBar {
+  display: grid;
+  flex: 1 0 58px;
+  grid-template-rows: 24px 220px auto auto;
+  gap: 8px;
+  min-width: 58px;
+  text-align: center;
+}
+
+.weekBar strong { font-size: 12px; }
+.weekBar > div { position: relative; overflow: hidden; border: 1px solid var(--ink); background: rgba(23, 23, 23, .04); }
+.weekBar i { position: absolute; right: 0; bottom: 0; left: 0; background: var(--red); }
+.weekBar span { font-size: 9px; font-weight: 950; }
+.weekBar small { color: var(--muted); font-size: 9px; }
+
+.splitGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+}
+
+.splitDay {
+  min-width: 0;
+  padding: clamp(22px, 2.7vw, 38px);
+  border-right: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.splitDayHeading { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.splitDayHeading > span { color: var(--red); font-size: 12px; font-weight: 950; letter-spacing: .12em; }
+.splitDayHeading small { color: var(--muted); font-size: 8px; font-weight: 900; text-transform: uppercase; }
+.splitDay h3 { min-height: 2.3em; margin: 24px 0 26px; font-size: clamp(23px, 2.4vw, 34px); line-height: .98; letter-spacing: -.045em; }
+.splitTasks { display: grid; gap: 0; border-top: 1px solid var(--ink); }
+.splitTasks > div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 9px; padding: 12px 0; border-bottom: 1px solid rgba(23, 23, 23, .24); }
+.splitTasks > div[data-kind="run"] { color: var(--red); }
+.splitTasks > div > span { padding-top: 2px; font-size: 12px; font-weight: 950; }
+.splitTasks p { display: grid; gap: 4px; margin: 0; }
+.splitTasks strong { font-size: 11px; line-height: 1.2; }
+.splitTasks small { color: var(--muted); font-size: 8px; line-height: 1.35; }
+
+.exerciseGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+.exerciseCard { min-width: 0; background: var(--paper); }
+.exerciseMedia { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #fff; }
+.exerciseMedia img { object-fit: contain; }
+.exerciseMedia span { position: absolute; right: 10px; bottom: 8px; padding: 4px 6px; background: rgba(243, 240, 232, .9); font-size: 7px; font-weight: 950; letter-spacing: .09em; }
+.exerciseCopy { padding: clamp(22px, 3vw, 38px); }
+.exerciseCopy p { margin-bottom: 9px; }
+.exerciseCopy h3 { min-height: 2em; margin: 0 0 28px; font-size: clamp(25px, 2.8vw, 38px); line-height: 1; letter-spacing: -.045em; text-transform: uppercase; }
+.exerciseLatest { display: flex; align-items: baseline; gap: 8px; margin-bottom: 26px; }
+.exerciseLatest strong { font-size: 52px; line-height: 1; letter-spacing: -.07em; }
+.exerciseLatest span { font-size: 10px; font-weight: 950; }
+
+.miniChart {
+  display: flex;
+  gap: 5px;
+  align-items: end;
+  height: 105px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ink);
+}
+
+.miniChart > div { display: grid; flex: 1; grid-template-rows: 78px auto; gap: 5px; align-items: end; min-width: 0; }
+.miniChart i { display: block; min-height: 2px; background: var(--ink); }
+.miniChart span { overflow: hidden; color: var(--muted); font-size: 6px; font-weight: 900; text-align: center; white-space: nowrap; }
+
+.runChart {
+  display: flex;
+  gap: clamp(7px, 1.2vw, 16px);
+  align-items: end;
+  min-height: 260px;
+  margin-bottom: clamp(42px, 6vw, 76px);
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.runChart > div {
+  display: grid;
+  flex: 1 0 58px;
+  grid-template-rows: 22px 180px auto;
+  gap: 8px;
+  min-width: 58px;
+  text-align: center;
+}
+
+.runChart strong { font-size: 11px; }
+.runChart > div > span { position: relative; overflow: hidden; border-bottom: 1px solid var(--ink); background: rgba(23, 23, 23, .04); }
+.runChart i { position: absolute; right: 0; bottom: 0; left: 0; background: var(--red); }
+.runChart small { color: var(--muted); font-size: 8px; font-weight: 950; }
+
+.runSchedule {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-bottom: clamp(54px, 7vw, 92px);
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+}
+
+.runSchedule article {
+  display: grid;
+  min-height: 210px;
+  padding: 22px;
+  border-right: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.runSchedule article > span { color: var(--muted); font-size: 10px; font-weight: 950; letter-spacing: .12em; }
+.runSchedule article div { align-self: center; display: grid; gap: 7px; }
+.runSchedule strong { font-size: clamp(20px, 2vw, 28px); line-height: .95; }
+.runSchedule small { color: var(--muted); font-size: 9px; line-height: 1.35; }
+.runSchedule b { align-self: end; font-size: 9px; letter-spacing: .08em; }
+.runSchedule .runComplete { background: var(--red); color: var(--paper); }
+.runSchedule .runComplete > span,
+.runSchedule .runComplete small { color: rgba(243, 240, 232, .78); }
+
+.activityHeading { display: flex; justify-content: space-between; gap: 18px; margin-bottom: 25px; font-size: 10px; letter-spacing: .12em; }
+.activityHeading span { color: var(--muted); }
+
+.runList { border-top: 1px solid var(--ink); }
+.runList article { display: grid; grid-template-columns: 50px minmax(0, 1fr) 130px 110px; gap: 20px; align-items: center; min-height: 94px; border-bottom: 1px solid var(--ink); }
+.runList article > span { font-size: 10px; font-weight: 950; }
+.runList article div { display: grid; gap: 6px; }
+.runList strong { font-size: clamp(19px, 2.2vw, 30px); text-transform: uppercase; }
+.runList small { color: var(--muted); font-size: 10px; }
+.runList b { font-size: 14px; text-align: right; }
+
+.publicFooter { display: flex; justify-content: space-between; gap: 20px; padding: 34px clamp(24px, 6vw, 92px); font-size: 9px; letter-spacing: .12em; }
+.publicFooter span { color: var(--muted); }
+
+@media (max-width: 900px) {
+  .profileHero { grid-template-columns: 1fr; }
+  .profileGrid, .exerciseGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .splitGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .runSchedule { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .publicNav { min-height: 58px; }
+  .directoryHero, .profileHero { padding-top: 74px; }
+  .directoryHero h1, .profileHero h1 { font-size: clamp(65px, 22vw, 108px); }
+  .profileGrid, .exerciseGrid, .splitGrid, .runSchedule { grid-template-columns: 1fr; }
+  .profileCard { min-height: 310px; }
+  .sectionHeading { align-items: start; flex-direction: column; }
+  .weekChart { min-height: 285px; }
+  .weekBar { grid-template-rows: 22px 175px auto auto; }
+  .splitDay h3 { min-height: 0; }
+  .runSchedule article { min-height: 165px; }
+  .runList article { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; padding: 15px 0; }
+  .runList article > b:last-child { grid-column: 2 / -1; text-align: left; }
+  .publicFooter { align-items: flex-start; flex-direction: column; }
+}

@@ -1,0 +1,894 @@
+[
+  {
+    "id": "0011",
+    "name": "assisted hanging knee raise",
+    "equipment": "assisted",
+    "target": "abs",
+    "muscles": [
+      "hip flexors"
+    ],
+    "steps": [
+      "Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
+      "Engage your core muscles and lift your knees towards your chest, bending at the hips and knees.",
+      "Pause for a moment at the top of the movement, squeezing your abs.",
+      "Slowly lower your legs back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0011-03lzqwk.gif"
+  },
+  {
+    "id": "0017",
+    "name": "assisted pull-up",
+    "equipment": "leverage machine",
+    "target": "lats",
+    "muscles": [
+      "biceps",
+      "forearms"
+    ],
+    "steps": [
+      "Adjust the machine to your desired weight and height settings.",
+      "Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.",
+      "Hang with your arms fully extended and your feet off the ground.",
+      "Engage your back muscles and pull your body up towards the handles, keeping your elbows close to your body.",
+      "Continue pulling until your chin is above the handles.",
+      "Pause for a moment at the top, then slowly lower your body back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0017-kiJ4Z2K.gif"
+  },
+  {
+    "id": "0020",
+    "name": "balance board",
+    "equipment": "body weight",
+    "target": "quads",
+    "muscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "steps": [
+      "Place the balance board on a flat surface.",
+      "Step onto the balance board with one foot, ensuring it is centered.",
+      "Slowly shift your weight onto the foot on the balance board, keeping your core engaged.",
+      "Maintain your balance and stability as you hold the position for a desired amount of time.",
+      "Repeat the exercise with the other foot."
+    ],
+    "gifPath": "videos/0020-xAySMB0.gif"
+  },
+  {
+    "id": "0974",
+    "name": "band close-grip pulldown",
+    "equipment": "band",
+    "target": "lats",
+    "muscles": [
+      "biceps",
+      "forearms"
+    ],
+    "steps": [
+      "Attach the band to a high anchor point, such as a pull-up bar or sturdy beam.",
+      "Stand facing the anchor point and grab the band with an underhand grip, hands shoulder-width apart.",
+      "Step back to create tension in the band, keeping your feet hip-width apart.",
+      "Engage your core and keep your back straight as you pull the band down towards your chest, squeezing your shoulder blades together.",
+      "Pause for a moment at the bottom of the movement, then slowly release the band back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0974-DptumMx.gif"
+  },
+  {
+    "id": "0979",
+    "name": "band horizontal pallof press",
+    "equipment": "band",
+    "target": "abs",
+    "muscles": [
+      "glutes",
+      "obliques"
+    ],
+    "steps": [
+      "Attach the band to a sturdy anchor point at waist height.",
+      "Stand perpendicular to the anchor point with your feet shoulder-width apart.",
+      "Grasp the band handle with both hands and step away from the anchor point to create tension in the band.",
+      "Bring your hands to your chest, keeping your elbows bent and close to your body.",
+      "Engage your core and maintain a stable stance.",
+      "Extend your arms straight out in front of you, pushing the band away from your body.",
+      "Hold the extended position for a few seconds, focusing on maintaining tension in your core.",
+      "Slowly bring your hands back to your chest, resisting the pull of the band.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0979-9pa4H5m.gif"
+  },
+  {
+    "id": "0990",
+    "name": "band one arm twisting seated row",
+    "equipment": "band",
+    "target": "upper back",
+    "muscles": [
+      "biceps",
+      "shoulders"
+    ],
+    "steps": [
+      "Sit on a bench or chair with your feet flat on the ground and your back straight.",
+      "Hold the band with one hand and extend your arm fully in front of you.",
+      "Keeping your back straight, pull the band towards your body by bending your elbow and squeezing your shoulder blades together.",
+      "At the same time, twist your torso towards the side of the pulling arm.",
+      "Pause for a moment at the top, then slowly release the tension in the band and return to the starting position.",
+      "Repeat for the desired number of repetitions, then switch to the other arm."
+    ],
+    "gifPath": "videos/0990-DKBwJrL.gif"
+  },
+  {
+    "id": "1000",
+    "name": "band single leg reverse calf raise",
+    "equipment": "band",
+    "target": "calves",
+    "muscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "steps": [
+      "Stand with your feet hip-width apart and place the band around the ball of your foot.",
+      "Hold onto a stable object for balance.",
+      "Slowly raise your heel off the ground, lifting your body weight onto the ball of your foot.",
+      "Pause for a moment at the top, then slowly lower your heel back down to the starting position.",
+      "Repeat for the desired number of repetitions, then switch to the other leg."
+    ],
+    "gifPath": "videos/1000-QsSQWbf.gif"
+  },
+  {
+    "id": "0025",
+    "name": "barbell bench press",
+    "equipment": "barbell",
+    "target": "pectorals",
+    "muscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "steps": [
+      "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+      "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+      "Lift the barbell off the rack and hold it directly above your chest with your arms fully extended.",
+      "Lower the barbell slowly towards your chest, keeping your elbows tucked in.",
+      "Pause for a moment when the barbell touches your chest.",
+      "Push the barbell back up to the starting position by extending your arms.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0025-EIeI8Vf.gif"
+  },
+  {
+    "id": "0043",
+    "name": "barbell full squat",
+    "equipment": "barbell",
+    "target": "glutes",
+    "muscles": [
+      "calves",
+      "core",
+      "hamstrings",
+      "quadriceps"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart, toes slightly turned out.",
+      "Hold the barbell across your upper back, resting it on your traps or rear delts.",
+      "Engage your core and keep your chest up as you begin to lower your body down.",
+      "Bend at the knees and hips, pushing your hips back and down as if sitting into a chair.",
+      "Lower yourself until your thighs are parallel to the ground or slightly below.",
+      "Keep your knees in line with your toes and your weight in your heels.",
+      "Drive through your heels to stand back up, extending your hips and knees.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0043-qXTaZnJ.gif"
+  },
+  {
+    "id": "0047",
+    "name": "barbell incline bench press",
+    "equipment": "barbell",
+    "target": "pectorals",
+    "muscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "steps": [
+      "Set up an incline bench at a 45-degree angle.",
+      "Lie down on the bench with your feet flat on the ground.",
+      "Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+      "Unrack the barbell and lower it slowly towards your chest, keeping your elbows at a 45-degree angle.",
+      "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0047-3TZduzM.gif"
+  },
+  {
+    "id": "0085",
+    "name": "barbell romanian deadlift",
+    "equipment": "barbell",
+    "target": "glutes",
+    "muscles": [
+      "hamstrings",
+      "lower back"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart and your toes pointing forward.",
+      "Hold the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+      "Bend at the hips, keeping your back straight and your knees slightly bent.",
+      "Lower the barbell towards the ground, keeping it close to your body.",
+      "Feel the stretch in your hamstrings as you lower the barbell.",
+      "Once you feel a stretch in your hamstrings, push your hips forward and stand up straight.",
+      "Squeeze your glutes at the top of the movement.",
+      "Lower the barbell back down to the starting position and repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0085-wQ2c4XD.gif"
+  },
+  {
+    "id": "1756",
+    "name": "barbell single leg deadlift",
+    "equipment": "barbell",
+    "target": "glutes",
+    "muscles": [
+      "hamstrings",
+      "lower back"
+    ],
+    "steps": [
+      "Stand with your feet hip-width apart, holding a barbell in front of your thighs with an overhand grip.",
+      "Shift your weight onto your left foot and lift your right foot slightly off the ground.",
+      "Hinge forward at the hips, keeping your back straight and your right leg extended behind you for balance.",
+      "Lower the barbell towards the ground, keeping it close to your body and your left leg slightly bent.",
+      "Pause for a moment at the bottom, then engage your glutes and hamstrings to lift your torso back up to the starting position.",
+      "Repeat for the desired number of repetitions, then switch sides."
+    ],
+    "gifPath": "videos/1756-gEyURal.gif"
+  },
+  {
+    "id": "1373",
+    "name": "bodyweight standing calf raise",
+    "equipment": "body weight",
+    "target": "calves",
+    "muscles": [
+      "ankles",
+      "feet"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart, toes pointing forward.",
+      "Place your hands on a wall or stable surface for balance.",
+      "Slowly raise your heels off the ground, lifting your body weight onto the balls of your feet.",
+      "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/1373-bJYHBIN.gif"
+  },
+  {
+    "id": "2330",
+    "name": "cable lat pulldown full range of motion",
+    "equipment": "cable",
+    "target": "lats",
+    "muscles": [
+      "biceps",
+      "rear deltoids",
+      "rhomboids"
+    ],
+    "steps": [
+      "Sit on the lat pulldown machine with your knees positioned under the pads.",
+      "Grasp the cable bar with an overhand grip, slightly wider than shoulder-width apart.",
+      "Lean back slightly and keep your chest up, maintaining a slight arch in your lower back.",
+      "Pull the bar down towards your upper chest, squeezing your shoulder blades together.",
+      "Pause for a moment at the bottom of the movement, then slowly release the bar back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/2330-LEprlgG.gif"
+  },
+  {
+    "id": "0178",
+    "name": "cable lateral raise",
+    "equipment": "cable",
+    "target": "delts",
+    "muscles": [
+      "traps",
+      "triceps"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart and grasp the cable handles with an overhand grip.",
+      "Keep your arms straight and your core engaged.",
+      "Raise your arms out to the sides until they are parallel to the floor.",
+      "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0178-goJ6ezq.gif"
+  },
+  {
+    "id": "0196",
+    "name": "cable pull through (with rope)",
+    "equipment": "cable",
+    "target": "glutes",
+    "muscles": [
+      "hamstrings",
+      "lower back"
+    ],
+    "steps": [
+      "Stand facing away from the cable machine with your feet shoulder-width apart.",
+      "Grab the rope attachment with both hands and step forward, creating tension in the cable.",
+      "Bend at the hips and lower your upper body until it is parallel to the ground, keeping your back straight.",
+      "Engage your glutes and hamstrings to pull your body back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0196-OM46QHm.gif"
+  },
+  {
+    "id": "0861",
+    "name": "cable seated row",
+    "equipment": "cable",
+    "target": "upper back",
+    "muscles": [
+      "biceps",
+      "forearms"
+    ],
+    "steps": [
+      "Sit on the cable row machine with your feet flat on the footrests and your knees slightly bent.",
+      "Grasp the handles with an overhand grip, keeping your back straight and your shoulders relaxed.",
+      "Pull the handles towards your body, squeezing your shoulder blades together.",
+      "Pause for a moment at the peak of the movement, then slowly release the handles back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0861-fUBheHs.gif"
+  },
+  {
+    "id": "0219",
+    "name": "cable shoulder press",
+    "equipment": "cable",
+    "target": "delts",
+    "muscles": [
+      "triceps",
+      "upper back"
+    ],
+    "steps": [
+      "Adjust the cable machine so that the handles are at shoulder height.",
+      "Stand facing away from the machine with your feet shoulder-width apart.",
+      "Grasp the handles with an overhand grip and bring them up to shoulder level, with your elbows bent and pointing outwards.",
+      "Press the handles upwards until your arms are fully extended overhead.",
+      "Pause for a moment at the top, then slowly lower the handles back down to shoulder level.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0219-PzQanLE.gif"
+  },
+  {
+    "id": "0276",
+    "name": "dead bug",
+    "equipment": "body weight",
+    "target": "abs",
+    "muscles": [
+      "hip flexors",
+      "lower back"
+    ],
+    "steps": [
+      "Lie flat on your back with your arms extended towards the ceiling.",
+      "Bend your knees and lift your legs off the ground, creating a 90-degree angle at your hips and knees.",
+      "Engage your core and lower back to press your lower back into the ground.",
+      "Slowly lower your right arm and left leg towards the ground, keeping them straight and hovering just above the floor.",
+      "Pause for a moment, then return to the starting position.",
+      "Repeat the movement with your left arm and right leg.",
+      "Continue alternating sides for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0276-iny3m5y.gif"
+  },
+  {
+    "id": "2137",
+    "name": "dumbbell arnold press",
+    "equipment": "dumbbell",
+    "target": "delts",
+    "muscles": [
+      "triceps",
+      "upper chest"
+    ],
+    "steps": [
+      "Sit on a bench with back support and hold a dumbbell in each hand at shoulder level, palms facing your body and elbows bent.",
+      "Press the dumbbells upward until your arms are fully extended and your palms are facing forward.",
+      "Rotate your wrists as you lift, so that your palms are facing forward at the top of the movement.",
+      "Pause for a moment at the top, then slowly lower the dumbbells back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/2137-Xy4jlWA.gif"
+  },
+  {
+    "id": "0289",
+    "name": "dumbbell bench press",
+    "equipment": "dumbbell",
+    "target": "pectorals",
+    "muscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "steps": [
+      "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+      "Hold a dumbbell in each hand, with your palms facing forward and your arms extended above your chest.",
+      "Lower the dumbbells slowly to the sides of your chest, keeping your elbows at a 90-degree angle.",
+      "Pause for a moment, then push the dumbbells back up to the starting position, fully extending your arms.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0289-SpYC0Kp.gif"
+  },
+  {
+    "id": "1760",
+    "name": "dumbbell goblet squat",
+    "equipment": "dumbbell",
+    "target": "quads",
+    "muscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart, holding a dumbbell vertically against your chest with both hands.",
+      "Keeping your chest up and core engaged, lower your body down into a squat position by pushing your hips back and bending your knees.",
+      "Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.",
+      "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/1760-yn8yg1r.gif"
+  },
+  {
+    "id": "0314",
+    "name": "dumbbell incline bench press",
+    "equipment": "dumbbell",
+    "target": "pectorals",
+    "muscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "steps": [
+      "Set up an incline bench at a 45-degree angle.",
+      "Sit on the bench with your feet flat on the ground and your back pressed firmly against the bench.",
+      "Hold a dumbbell in each hand, palms facing forward, and lift them to shoulder height.",
+      "Slowly lower the dumbbells to the sides of your chest, keeping your elbows at a 90-degree angle.",
+      "Push the dumbbells back up to the starting position, fully extending your arms.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0314-ns0SIbU.gif"
+  },
+  {
+    "id": "0327",
+    "name": "dumbbell incline row",
+    "equipment": "dumbbell",
+    "target": "upper back",
+    "muscles": [
+      "biceps",
+      "shoulders"
+    ],
+    "steps": [
+      "Set up an incline bench at a 45-degree angle.",
+      "Grab a dumbbell in each hand and sit on the bench with your chest against the incline.",
+      "Extend your arms fully, allowing the dumbbells to hang straight down from your shoulders.",
+      "Pull the dumbbells up towards your chest, squeezing your shoulder blades together.",
+      "Pause for a moment at the top, then slowly lower the dumbbells back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0327-7vG5o25.gif"
+  },
+  {
+    "id": "0334",
+    "name": "dumbbell lateral raise",
+    "equipment": "dumbbell",
+    "target": "delts",
+    "muscles": [
+      "traps"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.",
+      "Keep your back straight and engage your core.",
+      "Raise your arms out to the sides until they are parallel to the floor, keeping a slight bend in your elbows.",
+      "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0334-DsgkuIt.gif"
+  },
+  {
+    "id": "0380",
+    "name": "dumbbell rear lateral raise",
+    "equipment": "dumbbell",
+    "target": "delts",
+    "muscles": [
+      "rhomboids",
+      "traps"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.",
+      "Bend your knees slightly and hinge forward at the hips, keeping your back straight and core engaged.",
+      "Raise your arms out to the sides, keeping a slight bend in your elbows, until they are parallel to the floor.",
+      "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0380-v1qBec9.gif"
+  },
+  {
+    "id": "0381",
+    "name": "dumbbell rear lunge",
+    "equipment": "dumbbell",
+    "target": "glutes",
+    "muscles": [
+      "calves",
+      "hamstrings",
+      "quadriceps"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart, holding a dumbbell in each hand.",
+      "Take a step backward with your right foot, lowering your body into a lunge position.",
+      "Bend your left knee and lower your body until your left thigh is parallel to the ground.",
+      "Pause for a moment, then push through your left heel to return to the starting position.",
+      "Repeat on the other side, stepping back with your left foot."
+    ],
+    "gifPath": "videos/0381-SSsBDwB.gif"
+  },
+  {
+    "id": "1459",
+    "name": "dumbbell romanian deadlift",
+    "equipment": "dumbbell",
+    "target": "glutes",
+    "muscles": [
+      "hamstrings",
+      "lower back"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.",
+      "Keeping your back straight and your core engaged, hinge at the hips and lower the dumbbells towards the ground, allowing your knees to bend slightly.",
+      "Lower the dumbbells until you feel a stretch in your hamstrings, then push through your heels and engage your glutes to return to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/1459-rR0LJzx.gif"
+  },
+  {
+    "id": "1379",
+    "name": "dumbbell seated calf raise",
+    "equipment": "dumbbell",
+    "target": "calves",
+    "muscles": [
+      "hamstrings"
+    ],
+    "steps": [
+      "Sit on a bench or chair with your feet flat on the ground and a dumbbell resting on your thighs.",
+      "Place the balls of your feet on a raised surface such as a step or block, with your heels hanging off the edge.",
+      "Hold onto the dumbbell for stability.",
+      "Raise your heels as high as possible, lifting your body weight onto the balls of your feet.",
+      "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/1379-r29jP7S.gif"
+  },
+  {
+    "id": "0405",
+    "name": "dumbbell seated shoulder press",
+    "equipment": "dumbbell",
+    "target": "delts",
+    "muscles": [
+      "triceps",
+      "upper back"
+    ],
+    "steps": [
+      "Sit on a bench with a dumbbell in each hand, resting on your thighs.",
+      "Raise the dumbbells to shoulder height, palms facing forward.",
+      "Press the dumbbells upward until your arms are fully extended overhead.",
+      "Pause for a moment at the top, then slowly lower the dumbbells back to shoulder height.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0405-znQUdHY.gif"
+  },
+  {
+    "id": "0409",
+    "name": "dumbbell single leg calf raise",
+    "equipment": "dumbbell",
+    "target": "calves",
+    "muscles": [
+      "ankles"
+    ],
+    "steps": [
+      "Stand on the edge of a step or platform with your heels hanging off and your toes on the step.",
+      "Hold a dumbbell in one hand and place your other hand on a wall or railing for support.",
+      "Raise your heel as high as possible, lifting your body up onto your toes.",
+      "Pause for a moment at the top, then slowly lower your heel back down below the step.",
+      "Repeat for the desired number of repetitions, then switch to the other leg."
+    ],
+    "gifPath": "videos/0409-1kB3Wmk.gif"
+  },
+  {
+    "id": "1757",
+    "name": "dumbbell single leg deadlift",
+    "equipment": "dumbbell",
+    "target": "glutes",
+    "muscles": [
+      "hamstrings",
+      "lower back"
+    ],
+    "steps": [
+      "Stand with your feet hip-width apart, holding a dumbbell in your right hand.",
+      "Shift your weight onto your left leg and lift your right foot slightly off the ground.",
+      "Keeping your back straight, hinge forward at the hips and lower the dumbbell towards the ground.",
+      "At the same time, extend your right leg straight behind you, maintaining a slight bend in your left knee.",
+      "Lower the dumbbell until your torso and right leg are parallel to the ground.",
+      "Pause for a moment, then engage your glutes and hamstrings to return to the starting position.",
+      "Repeat for the desired number of repetitions, then switch sides."
+    ],
+    "gifPath": "videos/1757-gKozT8X.gif"
+  },
+  {
+    "id": "2805",
+    "name": "dumbbell single leg deadlift with stepbox support",
+    "equipment": "dumbbell",
+    "target": "glutes",
+    "muscles": [
+      "hamstrings",
+      "lower back"
+    ],
+    "steps": [
+      "Stand with your feet hip-width apart, holding a dumbbell in your right hand.",
+      "Place your left foot on a stepbox or elevated surface behind you.",
+      "Keeping your back straight and core engaged, hinge forward at the hips, lowering the dumbbell towards the ground.",
+      "As you lower the dumbbell, simultaneously lift your left leg behind you, maintaining a straight line from head to heel.",
+      "Lower the dumbbell until you feel a stretch in your right hamstring, then return to the starting position.",
+      "Repeat for the desired number of repetitions, then switch sides."
+    ],
+    "gifPath": "videos/2805-daBmy1Y.gif"
+  },
+  {
+    "id": "0410",
+    "name": "dumbbell single leg split squat",
+    "equipment": "dumbbell",
+    "target": "quads",
+    "muscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart, holding a dumbbell in each hand.",
+      "Take a step forward with one foot and position your feet so that your front foot is flat on the ground and your back foot is elevated on a bench or step.",
+      "Lower your body by bending your front knee and hip, keeping your back knee slightly bent and your back heel off the ground.",
+      "Continue lowering until your front thigh is parallel to the ground, then push through your front heel to return to the starting position.",
+      "Repeat for the desired number of repetitions, then switch legs and repeat."
+    ],
+    "gifPath": "videos/0410-qx4fgX7.gif"
+  },
+  {
+    "id": "1684",
+    "name": "dumbbell step up single leg balance with bicep curl",
+    "equipment": "dumbbell",
+    "target": "biceps",
+    "muscles": [
+      "glutes",
+      "hamstrings",
+      "quadriceps"
+    ],
+    "steps": [
+      "Stand in front of a step or platform with a dumbbell in each hand, palms facing your body.",
+      "Place your right foot on the step, ensuring your entire foot is in contact with the surface.",
+      "Engage your core and push through your right heel to lift your body up onto the step, bringing your left knee up towards your chest.",
+      "At the top of the movement, perform a bicep curl by bending your elbows and bringing the dumbbells towards your shoulders.",
+      "Lower the dumbbells back down and simultaneously lower your left foot back to the ground.",
+      "Repeat the movement on the opposite side, stepping up with your left foot and curling the dumbbells.",
+      "Continue alternating sides for the desired number of repetitions."
+    ],
+    "gifPath": "videos/1684-76vfTdU.gif"
+  },
+  {
+    "id": "0431",
+    "name": "dumbbell step-up",
+    "equipment": "dumbbell",
+    "target": "glutes",
+    "muscles": [
+      "calves",
+      "hamstrings",
+      "quadriceps"
+    ],
+    "steps": [
+      "Stand in front of a bench or step with a dumbbell in each hand, palms facing your body.",
+      "Place your right foot on the bench or step, ensuring your entire foot is in contact with the surface.",
+      "Push through your right heel and lift your body up onto the bench or step, straightening your right leg.",
+      "Bring your left foot up onto the bench or step, standing fully upright.",
+      "Step back down with your left foot, followed by your right foot, returning to the starting position.",
+      "Repeat for the desired number of repetitions, then switch legs."
+    ],
+    "gifPath": "videos/0431-aXtJhlg.gif"
+  },
+  {
+    "id": "0464",
+    "name": "front plank with twist",
+    "equipment": "body weight",
+    "target": "abs",
+    "muscles": [
+      "obliques",
+      "shoulders"
+    ],
+    "steps": [
+      "Start in a high plank position with your hands directly under your shoulders and your body in a straight line from head to toe.",
+      "Engage your core and glutes to maintain a stable position.",
+      "Rotate your torso to the right, lifting your right arm and extending it towards the ceiling.",
+      "Keep your hips and legs stable as you twist.",
+      "Hold for a moment, then return to the starting position.",
+      "Repeat the twist on the left side.",
+      "Continue alternating sides for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0464-CosupLu.gif"
+  },
+  {
+    "id": "3561",
+    "name": "glute bridge march",
+    "equipment": "body weight",
+    "target": "glutes",
+    "muscles": [
+      "hamstrings",
+      "quadriceps"
+    ],
+    "steps": [
+      "Lie flat on your back with your knees bent and feet flat on the ground.",
+      "Engage your glutes and lift your hips off the ground, forming a straight line from your knees to your shoulders.",
+      "While keeping your hips lifted, lift one foot off the ground and bring your knee towards your chest.",
+      "Lower your foot back to the ground and repeat the movement with the other leg.",
+      "Continue alternating legs in a marching motion while maintaining the bridge position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/3561-GibBPPg.gif"
+  },
+  {
+    "id": "1476",
+    "name": "one leg squat",
+    "equipment": "body weight",
+    "target": "glutes",
+    "muscles": [
+      "calves",
+      "hamstrings",
+      "quadriceps"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart.",
+      "Extend one leg forward, keeping it off the ground.",
+      "Bend your standing leg and lower your body down as if sitting back into a chair.",
+      "Keep your chest up and your back straight.",
+      "Push through your heel to return to the starting position.",
+      "Repeat with the other leg."
+    ],
+    "gifPath": "videos/1476-C31LMnP.gif"
+  },
+  {
+    "id": "0652",
+    "name": "pull-up",
+    "equipment": "body weight",
+    "target": "lats",
+    "muscles": [
+      "biceps",
+      "forearms"
+    ],
+    "steps": [
+      "Hang from a pull-up bar with your palms facing away from you and your arms fully extended.",
+      "Engage your core and squeeze your shoulder blades together.",
+      "Pull your body up towards the bar by bending your elbows and bringing your chest towards the bar.",
+      "Pause at the top of the movement, then slowly lower your body back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0652-lBDjFxJ.gif"
+  },
+  {
+    "id": "0662",
+    "name": "push-up",
+    "equipment": "body weight",
+    "target": "pectorals",
+    "muscles": [
+      "core",
+      "deltoids",
+      "triceps"
+    ],
+    "steps": [
+      "Start in a high plank position with your hands slightly wider than shoulder-width apart and your feet together.",
+      "Engage your core and lower your body towards the ground by bending your elbows, keeping your body in a straight line.",
+      "Pause for a moment when your chest is just above the ground, then push yourself back up to the starting position by straightening your arms.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0662-I4hDWkc.gif"
+  },
+  {
+    "id": "3006",
+    "name": "resistance band seated hip abduction",
+    "equipment": "resistance band",
+    "target": "abductors",
+    "muscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "steps": [
+      "Sit on a chair or bench with your back straight and feet flat on the ground.",
+      "Wrap the resistance band around your thighs, just above your knees.",
+      "Place your hands on the sides of the chair or bench for support.",
+      "Engage your abductors (outer thigh muscles) and slowly push your knees apart, against the resistance of the band.",
+      "Pause for a moment at the end of the movement, then slowly bring your knees back together.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/3006-0xDpB4L.gif"
+  },
+  {
+    "id": "0872",
+    "name": "reverse crunch",
+    "equipment": "body weight",
+    "target": "abs",
+    "muscles": [
+      "hip flexors"
+    ],
+    "steps": [
+      "Lie flat on your back with your arms extended along your sides.",
+      "Bend your knees and lift your feet off the ground, bringing your thighs perpendicular to the floor.",
+      "Contract your abs and curl your hips off the floor, bringing your knees towards your chest.",
+      "Pause for a moment at the top, then slowly lower your hips back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0872-nCU1Ekp.gif"
+  },
+  {
+    "id": "0710",
+    "name": "side hip abduction",
+    "equipment": "body weight",
+    "target": "abductors",
+    "muscles": [
+      "glutes",
+      "quadriceps"
+    ],
+    "steps": [
+      "Stand with your feet shoulder-width apart and your hands on your hips.",
+      "Shift your weight to one leg and lift the opposite leg out to the side, keeping it straight.",
+      "Pause for a moment at the top, then slowly lower your leg back down to the starting position.",
+      "Repeat on the other side.",
+      "Continue alternating sides for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0710-7WaDzyL.gif"
+  },
+  {
+    "id": "1463",
+    "name": "sled 45° leg press (side pov)",
+    "equipment": "sled machine",
+    "target": "glutes",
+    "muscles": [
+      "calves",
+      "hamstrings",
+      "quadriceps"
+    ],
+    "steps": [
+      "Adjust the seat of the sled machine so that your knees are at a 90-degree angle when your feet are on the footplate.",
+      "Sit on the sled machine with your back flat against the backrest and your feet shoulder-width apart on the footplate.",
+      "Grip the handles on the sides of the seat for stability.",
+      "Push against the footplate to extend your legs, straightening them completely.",
+      "Pause for a moment at the top, then slowly bend your knees to lower the footplate back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/1463-2Qh2J1e.gif"
+  },
+  {
+    "id": "0763",
+    "name": "smith reverse calf raises",
+    "equipment": "smith machine",
+    "target": "calves",
+    "muscles": [
+      "hamstrings"
+    ],
+    "steps": [
+      "Adjust the smith machine bar to a height just below your shoulders.",
+      "Stand facing the bar with your feet hip-width apart and toes pointing forward.",
+      "Place the balls of your feet on the edge of a step or platform, with your heels hanging off.",
+      "Hold onto the bar for support, keeping your back straight and core engaged.",
+      "Raise your heels as high as possible, lifting your body weight onto the balls of your feet.",
+      "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/0763-ywaNfuh.gif"
+  },
+  {
+    "id": "1396",
+    "name": "smith toe raise",
+    "equipment": "smith machine",
+    "target": "calves",
+    "muscles": [
+      "ankles",
+      "shins"
+    ],
+    "steps": [
+      "Adjust the smith machine bar to a height that allows you to comfortably stand with your feet flat on the ground.",
+      "Position yourself under the bar with your shoulders directly below it and your feet shoulder-width apart.",
+      "Place the balls of your feet on a raised platform or weight plates, with your heels hanging off the edge.",
+      "Grasp the bar with an overhand grip, slightly wider than shoulder-width apart.",
+      "Engage your core and keep your back straight throughout the exercise.",
+      "Slowly raise your heels as high as possible, lifting your body weight onto the balls of your feet.",
+      "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "gifPath": "videos/1396-Y4QlY8z.gif"
+  }
+]

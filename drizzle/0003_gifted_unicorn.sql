@@ -1,0 +1,1 @@
+ALTER TABLE "weekly_progress" ADD COLUMN "weights" jsonb DEFAULT '{}'::jsonb NOT NULL;
