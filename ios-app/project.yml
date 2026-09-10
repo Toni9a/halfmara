@@ -1,0 +1,49 @@
+name: FullWeek
+options:
+  bundleIdPrefix: com.toniesan
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+targets:
+  FullWeek:
+    type: application
+    platform: iOS
+    sources:
+      - path: FullWeek
+      - path: Shared
+    info:
+      path: FullWeek/Info.plist
+      properties:
+        CFBundleDisplayName: Full Week
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSSupportsLiveActivities: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.toniesan.fullweek
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    dependencies:
+      - target: FullWeekLiveActivity
+        embed: true
+  FullWeekLiveActivity:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FullWeekLiveActivity
+      - path: Shared
+    info:
+      path: FullWeekLiveActivity/Info.plist
+      properties:
+        CFBundleDisplayName: Full Week Live
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.toniesan.fullweek.liveactivity
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
