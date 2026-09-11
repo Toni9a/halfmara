@@ -15,6 +15,7 @@ targets:
     sources:
       - path: FullWeek
       - path: Shared
+      - path: FullWeekLiveActivity/WorkoutActivityIntents.swift
     info:
       path: FullWeek/Info.plist
       properties:

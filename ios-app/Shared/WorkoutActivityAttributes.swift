@@ -4,6 +4,7 @@ import Foundation
 struct WorkoutActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var exerciseName: String
+        var exerciseIndex: Int
         var setNumber: Int
         var totalSets: Int
         var completedExercises: Int
@@ -15,4 +16,6 @@ struct WorkoutActivityAttributes: ActivityAttributes {
     var sessionTitle: String
     var sessionDay: String
     var startedAt: Date
+    var exerciseNames: [String]
+    var exerciseSetCounts: [Int]
 }

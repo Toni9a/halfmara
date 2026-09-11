@@ -31,6 +31,7 @@ struct WorkoutExercise: Codable, Identifiable, Hashable {
     let setCount: Int
     let metric: String
     let weightKey: String
+    let suggestedWeight: Double?
 }
 
 struct LoginResponse: Codable {

@@ -41,6 +41,9 @@ yarn-error.log*
 # generated/signed Shortcuts may contain private API tokens
 /shortcuts/
 
+# local Xcode UI state
+**/xcuserdata/
+
 # typescript
 next-env.d.ts
 *.tsbuildinfo

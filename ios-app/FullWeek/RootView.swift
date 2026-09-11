@@ -91,6 +91,7 @@ private struct WorkoutHome: View {
                         if let session = model.selectedSession {
                             liveActivityControl(session)
                             if let end = model.restEndsAt { RestCard(end: end) }
+                            if let message = model.readyMessage { ReadyCard(message: message) }
                             ForEach(Array(session.exercises.enumerated()), id: \.element.id) { index, exercise in
                                 ExerciseCard(index: index + 1, exercise: exercise)
                             }
@@ -152,7 +153,18 @@ private struct WorkoutHome: View {
 
     private func liveActivityControl(_ session: WorkoutSession) -> some View {
         HStack(spacing: 0) {
-            Button("START LIVE ACTIVITY") { model.startWorkout() }
+            Button {
+                model.startWorkout()
+            } label: {
+                if let startedAt = model.workoutStartedAt {
+                    HStack {
+                        Text("WORKOUT")
+                        Text(startedAt, style: .timer).monospacedDigit()
+                    }
+                } else {
+                    Text("START LIVE ACTIVITY")
+                }
+            }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 15)
                 .background(ink)
@@ -178,7 +190,14 @@ private struct ExerciseCard: View {
                 Text(String(format: "%02d", index)).foregroundStyle(.secondary)
                 Text(exercise.name).font(.headline.weight(.black))
                 Spacer()
-                Text(exercise.prescription).font(.caption.bold()).foregroundStyle(.secondary)
+                VStack(alignment: .trailing, spacing: 3) {
+                    Text(exercise.prescription).font(.caption.bold()).foregroundStyle(.secondary)
+                    if let target = exercise.suggestedWeight {
+                        Text("60% TARGET · \(target.formatted(.number.precision(.fractionLength(0...1)))) KG")
+                            .font(.caption2.bold())
+                            .foregroundStyle(red)
+                    }
+                }
             }
             ForEach(1...exercise.setCount, id: \.self) { setNumber in
                 let key = "\(exercise.weightKey):set-\(setNumber)"
@@ -187,7 +206,9 @@ private struct ExerciseCard: View {
                         .font(.caption.bold())
                         .frame(width: 50, alignment: .leading)
                     TextField(
-                        exercise.metric == "kg" ? "Weight" : "Reps",
+                        exercise.suggestedWeight.map {
+                            $0.formatted(.number.precision(.fractionLength(0...1)))
+                        } ?? (exercise.metric == "kg" ? "Weight" : "Reps"),
                         text: Binding(
                             get: { model.setValues[key] ?? "" },
                             set: { model.setValues[key] = $0.filter { $0.isNumber || $0 == "." } }
@@ -226,12 +247,32 @@ private struct RestCard: View {
                     .font(.system(size: 34, weight: .black, design: .monospaced))
             }
             Spacer()
-            Button("SKIP") { model.skipRest() }
-                .font(.caption.bold())
+            HStack(spacing: 12) {
+                Button("+30") { model.addThirtySeconds() }
+                Button("SKIP") { model.skipRest() }
+            }
+            .font(.caption.bold())
         }
         .padding(16)
         .foregroundStyle(.white)
         .background(red)
+    }
+}
+
+private struct ReadyCard: View {
+    let message: String
+
+    var body: some View {
+        HStack {
+            Image(systemName: message == "WORKOUT COMPLETE" ? "checkmark.circle.fill" : "bolt.fill")
+            Text(message)
+                .font(.caption.bold())
+                .tracking(0.5)
+            Spacer()
+        }
+        .padding(16)
+        .foregroundStyle(.white)
+        .background(Color.green)
     }
 }
 

@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, lt } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { ensureDatabaseSchema, getDb } from "@/db";
 import { weeklyProgress } from "@/db/schema";
@@ -28,16 +28,31 @@ export async function GET() {
 
   await ensureDatabaseSchema();
   const weekStart = getWeekKey();
-  const [progress] = await getDb()
-    .select()
-    .from(weeklyProgress)
-    .where(
-      and(
-        eq(weeklyProgress.userId, user.id),
-        eq(weeklyProgress.weekStart, weekStart),
-      ),
-    )
-    .limit(1);
+  const [progressRows, historyRows] = await Promise.all([
+    getDb()
+      .select()
+      .from(weeklyProgress)
+      .where(
+        and(
+          eq(weeklyProgress.userId, user.id),
+          eq(weeklyProgress.weekStart, weekStart),
+        ),
+      )
+      .limit(1),
+    getDb()
+      .select({ weights: weeklyProgress.weights })
+      .from(weeklyProgress)
+      .where(
+        and(
+          eq(weeklyProgress.userId, user.id),
+          lt(weeklyProgress.weekStart, weekStart),
+        ),
+      )
+      .orderBy(desc(weeklyProgress.weekStart))
+      .limit(26),
+  ]);
+  const progress = progressRows[0];
+  const deload = isTaperWeek(weekStart);
   const selections = progress?.exerciseSelections ?? {};
   const additions = progress?.additionalExercises ?? {};
   const today = new Intl.DateTimeFormat("en-GB", {
@@ -77,21 +92,28 @@ export async function GET() {
       }] : [];
     });
 
-    if (planned.length + extra.length === 0) return [];
+    const exercises = [...planned, ...extra].map((exercise) => ({
+      ...exercise,
+      suggestedWeight:
+        deload && exercise.metric === "kg"
+          ? getDeloadTarget(historyRows, exercise.weightKey, exercise.setCount)
+          : undefined,
+    }));
+    if (exercises.length === 0) return [];
     return [{
       id: sessionId,
       day: day.short,
       title: day.label,
       focus: day.focus,
       isToday: day.day === today,
-      exercises: [...planned, ...extra],
+      exercises,
     }];
   });
 
   return NextResponse.json({
     user,
     weekStart,
-    isDeload: isTaperWeek(weekStart),
+    isDeload: deload,
     completed: progress?.completed ?? {},
     weights: progress?.weights ?? {},
     sessions,
@@ -162,6 +184,29 @@ function getSetCount(prescription?: string) {
   const written = prescription?.match(/(^|\s)(\d+).*\bsets?\b/i)?.[2];
   const count = Number(multiplied ?? written);
   return Number.isFinite(count) && count > 0 ? Math.min(6, count) : 1;
+}
+
+function getDeloadTarget(
+  history: Array<{ weights: Record<string, string> }>,
+  weightKey: string,
+  setCount: number,
+) {
+  const previousMax = history.reduce<number | undefined>((highest, row) => {
+    const setLoads = Array.from({ length: setCount }, (_, index) =>
+      Number(row.weights[`${weightKey}:set-${index + 1}`]),
+    ).filter((value) => Number.isFinite(value) && value > 0);
+    const legacyLoad = Number(row.weights[weightKey]);
+    const rowMax = setLoads.length > 0
+      ? Math.max(...setLoads)
+      : Number.isFinite(legacyLoad) && legacyLoad > 0
+        ? legacyLoad
+        : undefined;
+    if (rowMax === undefined) return highest;
+    return highest === undefined ? rowMax : Math.max(highest, rowMax);
+  }, undefined);
+  return previousMax === undefined
+    ? undefined
+    : Math.round((previousMax * 0.6) / 2.5) * 2.5;
 }
 
 function isSetPayload(value: unknown): value is {
