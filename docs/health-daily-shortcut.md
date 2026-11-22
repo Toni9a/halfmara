@@ -1,6 +1,8 @@
-# Full Week Health Sync
+# toniHealthRun (Full Week Health Sync)
 
-**The signed Shortcut is in the project’s `shortcuts` folder and in iCloud Drive as `The Full Week Health Sync.shortcut`.** Open it in Files on the iPhone and choose **Set Up Shortcut**. Save the upload token in the setup prompt. The Shortcut reads daily health and nutrition samples. Workout import is separate.
+**The signed Shortcut is called `toniHealthRun`.** It is in iCloud Drive → Shortcuts as `toniHealthRun.shortcut` (also on the Mac Desktop; the unsigned XML is in the gitignored `shortcuts` folder). Open it in Files on the iPhone, tap **Add Shortcut**, and paste the health sync token when asked. The Shortcut reads daily health and nutrition samples. Workout import is separate.
+
+`toniHealthRun` replaces the older **The Full Week Health Sync** Shortcut. The only logic change is `avgHr`: it now reads **Walking Heart Rate Average**, which Health records as one sample a day, so the lookup is fast. The old version read every **Heart Rate** sample for three days and could hang for minutes.
 
 The first live iPhone upload returned HTTP 200. The private MCP’s health and food tools both returned records for 18–20 November 2026. A successful upload shows **Sent ✓** in a Shortcuts notification.
 
@@ -13,7 +15,7 @@ The first live iPhone upload returned HTTP 200. The private MCP’s health and f
 
 ## Manual build if the signed file will not import
 
-1. Create a shortcut called **Full Week Health Sync**. Add a **Text** action containing the token, and rename its output `Health Token`.
+1. Create a shortcut called **toniHealthRun**. Add a **Text** action containing the token, and rename its output `Health Token`.
 2. Add **Current Date** and **Format Date**, with custom format `yyyy-MM-dd`; name the result `Today`.
 3. Get `fullweek-last-sync.txt` from iCloud Drive / Shortcuts. Get its text. Add **If** that text is `Today` → **Stop This Shortcut**. Otherwise continue.
 4. Add **If** Shortcut Input is `evening`. Inside, format Current Date as `HHmm`, convert it to a number, and **If** it is less than `1800`, **Stop This Shortcut**. End both If blocks. An input of `chess` continues at any time.
@@ -41,12 +43,16 @@ The first live iPhone upload returned HTTP 200. The private MCP’s health and f
 
 ## Automations
 
-In Shortcuts → Automation, create **App → Is Opened** for Chess. Add **Run Shortcut**, choose Full Week Health Sync, and set its input to `chess`. Choose **Run Immediately** and turn **Notify When Run** off if offered. Save.
+Both automations run `toniHealthRun`.
 
-Create a second App → Is Opened automation for WhatsApp, Instagram, Safari and Messages (adjust the list as desired). Run the same shortcut with input `evening`, choose Run Immediately and turn Notify When Run off. Check both triggers on your iPhone; Shortcuts may present input fields differently across iOS releases.
+1. **Chess:** Shortcuts → Automation → the Chess automation (**App → Is Opened**, Chess). Its **Run Shortcut** action runs **toniHealthRun** with input `chess`. Choose **Run Immediately** and turn **Notify When Run** off if offered.
+2. **Evening apps:** the second App → Is Opened automation (WhatsApp, Instagram, Safari, Messages; adjust as desired). Its **Run Shortcut** action runs **toniHealthRun** with input `evening`, Run Immediately, Notify When Run off.
+
+**Moving from the old Shortcut:** after importing `toniHealthRun`, open each existing automation and change its Run Shortcut action from The Full Week Health Sync to toniHealthRun (keep the inputs `chess` and `evening`). Run toniHealthRun once manually, tap **Yes**, and confirm **Sent ✓** appears within about 10 seconds. Then delete The Full Week Health Sync. If the old Shortcut is deleted first, the automations lose their target.
 
 **Known gaps:** These instructions and the error path have not been verified on your device. Shortcuts availability, exact picker labels, aggregations and duplicate-source behaviour require a live device test. No automatic workout or run sync is included.
 
 ## Change log
 
-- 22 Nov 2026: `avgHr` now reads **Walking Heart Rate Average** (one sample per day) instead of every **Heart Rate** sample. Reading every heart-rate sample for three days made the Shortcut hang for minutes and gave unrealistic all-day averages. The signed `.shortcut` file has not been regenerated yet; the iPhone copy was edited by hand.
+- 22 Nov 2026: `avgHr` now reads **Walking Heart Rate Average** (one sample per day) instead of every **Heart Rate** sample. Reading every heart-rate sample for three days made the Shortcut hang for minutes and gave unrealistic all-day averages.
+- 22 Nov 2026: Rebuilt and signed as a new Shortcut, **toniHealthRun**, with the Walking Heart Rate Average change. All other logic is unchanged. Both automations now point to it, and the old The Full Week Health Sync Shortcut is retired.
