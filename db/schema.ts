@@ -5,6 +5,7 @@ import {
   jsonb,
   pgTable,
   primaryKey,
+  real,
   text,
   timestamp,
   uniqueIndex,
@@ -131,6 +132,37 @@ export const healthSyncTokens = pgTable(
   ],
 );
 
+export const chatgptDataTokens = pgTable(
+  "chatgpt_data_tokens",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    purpose: text("purpose").$type<"link" | "mcp">().notNull().default("link"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("chatgpt_data_tokens_token_hash_idx").on(table.tokenHash),
+    index("chatgpt_data_tokens_user_id_idx").on(table.userId),
+  ],
+);
+
+export const healthDaily = pgTable("health_daily", {
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  localDate: text("local_date").notNull(),
+  weightKg: real("weight_kg"), restingHr: real("resting_hr"), avgHr: real("avg_hr"),
+  activeCalories: real("active_calories"), calories: real("calories"),
+  proteinG: real("protein_g"), carbsG: real("carbs_g"), fatG: real("fat_g"),
+  extra: jsonb("extra").$type<Record<string, unknown>>(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [primaryKey({ columns: [table.userId, table.localDate] })]);
+
 export const healthWorkouts = pgTable(
   "health_workouts",
   {
@@ -148,8 +180,10 @@ export const healthWorkouts = pgTable(
     distanceMeters: integer("distance_meters"),
     activeCalories: integer("active_calories"),
     sourceApp: text("source_app").notNull(),
+    privateArchive: boolean("private_archive").notNull().default(false),
     averageHeartRate: integer("average_heart_rate"),
     maximumHeartRate: integer("maximum_heart_rate"),
+    heartRateZones: jsonb("heart_rate_zones").$type<unknown>(),
     matchStatus: text("match_status").notNull(),
     matchKey: text("match_key"),
     matchedTaskIds: jsonb("matched_task_ids")

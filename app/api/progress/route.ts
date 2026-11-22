@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import type { AdditionalExercises } from "@/lib/exercise-library";
 import type { RoutineOverrides } from "@/lib/routine-ai";
 import { TRAINING_DAYS } from "@/lib/routine-ai";
+import { recoverCompletedStrengthExercises } from "@/lib/strength-progress";
 import { getWeekKey } from "@/lib/week-key";
 
 export const runtime = "nodejs";
@@ -47,14 +48,36 @@ export async function GET() {
   ]);
 
   const progress = currentRows[0];
+  const recovered = progress
+    ? recoverCompletedStrengthExercises({
+        weekStart,
+        completed: progress.completed,
+        weights: progress.weights,
+        exerciseSelections: progress.exerciseSelections,
+        additionalExercises: progress.additionalExercises,
+      })
+    : { completed: {}, recoveredIds: [] };
+  let recoveredAt: Date | null = null;
+  if (progress && recovered.recoveredIds.length > 0) {
+    recoveredAt = new Date();
+    await getDb()
+      .update(weeklyProgress)
+      .set({ completed: recovered.completed, updatedAt: recoveredAt })
+      .where(
+        and(
+          eq(weeklyProgress.userId, user.id),
+          eq(weeklyProgress.weekStart, weekStart),
+        ),
+      );
+  }
   return NextResponse.json({
-    completed: progress?.completed ?? {},
+    completed: recovered.completed,
     notes: progress?.notes ?? {},
     weights: progress?.weights ?? {},
     exerciseSelections: progress?.exerciseSelections ?? {},
     additionalExercises: progress?.additionalExercises ?? {},
     routineOverrides: progress?.routineOverrides ?? { moves: {}, replacements: {} },
-    updatedAt: progress?.updatedAt.getTime() ?? 0,
+    updatedAt: recoveredAt?.getTime() ?? progress?.updatedAt.getTime() ?? 0,
     weekStart,
     weightHistory: historyRows,
   });

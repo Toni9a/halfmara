@@ -14,6 +14,7 @@ import {
 } from "@/lib/exercise-library";
 import { EMPTY_ROUTINE_OVERRIDES, type RoutineOverrides } from "@/lib/routine-ai";
 import { getWeekKey } from "@/lib/week-key";
+import { getBaseWeightKey } from "@/lib/strength-progress";
 import {
   getRunSessionsForWeek,
   getTrainingWeek,
@@ -157,6 +158,7 @@ export const getPublicProfile = cache(async (slug: string): Promise<PublicProfil
       .from(healthWorkouts)
       .where(and(
         eq(healthWorkouts.userId, user.id),
+        eq(healthWorkouts.privateArchive, false),
         ilike(healthWorkouts.workoutType, "%run%"),
       ))
       .orderBy(desc(healthWorkouts.startedAt))
@@ -224,9 +226,14 @@ function buildExerciseSeries(
 
   for (const row of rows) {
     const additional = Object.values(row.additionalExercises ?? {}).flat();
+    const weeklyValues = new Map<string, number>();
     for (const [weightKey, rawValue] of Object.entries(row.weights ?? {})) {
       const value = Number(rawValue);
       if (!Number.isFinite(value) || value < 0) continue;
+      const baseKey = getBaseWeightKey(weightKey);
+      weeklyValues.set(baseKey, Math.max(weeklyValues.get(baseKey) ?? 0, value));
+    }
+    for (const [weightKey, value] of weeklyValues) {
       const meta = resolveExercise(weightKey, additional);
       const existing = series.get(weightKey) ?? {
         key: weightKey,

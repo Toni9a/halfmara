@@ -14,6 +14,7 @@ import {
   getWeightKey,
   inferExerciseMetric,
 } from "@/lib/exercise-library";
+import { getSetCount, getSetWeightKey } from "@/lib/strength-progress";
 import styles from "./weight-session.module.css";
 
 export type StrengthExercise = {
@@ -141,17 +142,6 @@ const UPPER_TARGETS = new Set([
 ]);
 const LOWER_TARGETS = new Set(["abductors", "calves", "glutes", "quads"]);
 const DEFAULT_REST_SECONDS = 90;
-
-function getSetCount(prescription?: string) {
-  const multiplied = prescription?.match(/(^|\s)(\d+)\s*[×x]/i)?.[2];
-  const written = prescription?.match(/(^|\s)(\d+).*\bsets?\b/i)?.[2];
-  const count = Number(multiplied ?? written);
-  return Number.isFinite(count) && count > 0 ? Math.min(6, count) : 1;
-}
-
-function getSetWeightKey(weightKey: string, setNumber: number) {
-  return `${weightKey}:set-${setNumber}`;
-}
 
 function getLoggedLoad(weights: Record<string, string>, weightKey: string, setCount: number) {
   const setLoads = Array.from({ length: setCount }, (_, index) =>
@@ -439,13 +429,28 @@ export default function WeightSessionDashboard({
     setExpandedExerciseId(null);
   }
 
-  function completeSet(exerciseId: string, setNumber: number, setKey: string) {
+  function completeSet(
+    exerciseId: string,
+    setNumber: number,
+    setKey: string,
+    setCount: number,
+  ) {
     if (!weights[setKey]) return;
     const completionKey = `${exerciseId}:${setNumber}`;
     const isDone = Boolean(completedSets[completionKey]);
-    setCompletedSets((current) => ({ ...current, [completionKey]: !isDone }));
+    const nextCompletedSets = { ...completedSets, [completionKey]: !isDone };
+    setCompletedSets(nextCompletedSets);
+    const allSetsDone = Array.from({ length: setCount }, (_, index) =>
+      Boolean(nextCompletedSets[`${exerciseId}:${index + 1}`]),
+    ).every(Boolean);
+    if (allSetsDone !== Boolean(completed[exerciseId])) {
+      const nextCompleted = { ...completed, [exerciseId]: allSetsDone };
+      if (controlledCompleted === undefined) setInternalCompleted(nextCompleted);
+      onExerciseChange?.(exerciseId, allSetsDone);
+      onCompletedChange?.(nextCompleted);
+    }
     if (!isDone) {
-      const now = Date.now();
+      const now = new Date().getTime();
       setTimerNow(now);
       setRestTimer({
         exerciseId,
@@ -641,7 +646,7 @@ export default function WeightSessionDashboard({
                                 <button
                                   type="button"
                                   disabled={!weights[setKey]}
-                                  onClick={() => completeSet(exercise.id, setNumber, setKey)}
+                                  onClick={() => completeSet(exercise.id, setNumber, setKey, setCount)}
                                 >
                                   {setDone ? "✓" : "DONE"}
                                 </button>

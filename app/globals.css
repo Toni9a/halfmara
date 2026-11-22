@@ -738,6 +738,68 @@ footer { display: flex; justify-content: space-between; padding: 34px 0 55px; fo
 .profile-share-error { margin: 16px 0 0; color: #a62929; font-size: 11px; font-weight: 800; }
 .profile-directory-link { display: inline-block; margin-top: 26px; color: inherit; font-size: 9px; font-weight: 950; letter-spacing: .11em; }
 
+.chatgpt-data-share {
+  margin-top: 34px;
+  padding-top: 28px;
+  border-top: 2px solid var(--ink);
+}
+.chatgpt-data-share h3 {
+  max-width: 470px;
+  margin: 0 0 15px;
+  font-size: clamp(26px, 4vw, 40px);
+  line-height: .9;
+  letter-spacing: -.05em;
+}
+.chatgpt-data-share > p:not(.eyebrow, .profile-share-error) {
+  margin: 0 0 22px;
+  color: #66635d;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.chatgpt-data-state {
+  display: grid;
+  gap: 6px;
+  padding: 15px 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.chatgpt-data-state span {
+  color: #77746d;
+  font-size: 9px;
+  font-weight: 950;
+  letter-spacing: .14em;
+}
+.chatgpt-data-state strong { font-size: 13px; line-height: 1.35; }
+.chatgpt-data-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.chatgpt-data-actions button,
+.chatgpt-data-actions a {
+  display: grid;
+  min-height: 48px;
+  place-items: center;
+  padding: 10px 14px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: .07em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.chatgpt-data-actions .is-secondary {
+  grid-column: 1 / -1;
+  background: transparent;
+  color: var(--ink);
+}
+.chatgpt-data-actions button:disabled { cursor: wait; opacity: .55; }
+
 .detail-view { padding: 58px 0 70px; }
 .back-button { padding: 0 0 6px; border: 0; border-bottom: 1.5px solid; background: none; font-size: 12px; font-weight: 800; cursor: pointer; }
 .detail-title { padding: 70px 0 64px; text-align: center; }

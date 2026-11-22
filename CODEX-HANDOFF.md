@@ -1,6 +1,6 @@
 # The Full Week — Codex handoff
 
-Updated: 7 September 2026 (Europe/London)
+Updated: 24 September 2026 (Europe/London)
 
 ## What this project is
 
@@ -39,6 +39,8 @@ Relevant files:
 - Strength exercises now have an information button with an animated technique guide, equipment, target muscles, and concise steps mapped from `hasaneyldrm/exercises-dataset`.
 - Exercise GIFs retain the required visible Gym Visual attribution. The user confirmed they hold the necessary media rights.
 - Users can optionally log a weight in kilograms for each exercise. Weights are scoped to the current week, cached in the browser, and synchronized to Neon with progress and notes.
+- Per-set logging now marks the exercise complete when its final set is completed. On progress load, fully populated current-week set logs safely recover a missing exercise-completion flag; legacy single-weight entries are never used for this inference.
+- Public profiles and the ChatGPT data feed collapse per-set keys into one exercise series using that week's highest logged set, rather than displaying each set as a separate exercise.
 - Every strength slot now shows a specific exercise name in both the overview and daily checklist. Generic labels such as `PUSH`, `PULL`, and `ARMS` are no longer presented as the movement name.
 - Each mapped strength exercise has three same-pattern or same-muscle choices. `ALTERNATE ↻` cycles the choice from the overview or the daily checklist and saves it for the current week.
 - Weight values are stored separately for each exercise alternative while retaining the old task-ID keys for default exercises, so pre-alternatives weight data remains visible.
@@ -88,6 +90,23 @@ Relevant files:
 - `app/api/profile-sharing/route.ts`
 - `lib/public-profile-data.ts`
 - `drizzle/0007_public_profiles.sql`
+
+## Read-only ChatGPT data access
+
+- Signed-in users can open `SHARE` and create a revocable read-only data link for another ChatGPT conversation.
+- The secret is a 256-bit random token. Only its SHA-256 hash is stored in Neon; replacing a link immediately revokes the previous one.
+- `GET /api/chatgpt-data/[token]` returns structured JSON covering weekly plans and completion, exercise weight/repetition history, and imported workouts/runs.
+- Optional query parameters support `section`, `from`, `to`, `exercise`, and `limit` filters so an assistant can request smaller views.
+- The feed excludes PINs, login/session/API tokens, private notes, and raw Health payloads. It is marked no-store and no-index.
+
+Relevant files:
+
+- `app/api/chatgpt-data/*`
+- `lib/chatgpt-data-access.ts`
+- `lib/chatgpt-data-export.ts`
+- `app/profile-sharing.tsx`
+- `db/schema.ts`
+- `db/index.ts`
 
 ## Apple Health workout import
 
@@ -153,7 +172,7 @@ The private Vercel Blob store is linked to the project. Do not expose its read/w
 ## Deployment state
 
 - Production URL: `https://the-full-week.vercel.app`
-- Current production deployment: `dpl_E8DgKdKZjQnKDEwRA27gR8ov5W1L`
+- Current production deployment: `dpl_HPs66PWBznGwgiUabmvhkG57E69f`
 - The linked private Blob store ID is `store_exs8napccwzAyB5R`.
 - The public-profile release passed TypeScript, lint, local production build, and Vercel production build checks.
 - Authenticated routes correctly return 401 without a valid session/token.
