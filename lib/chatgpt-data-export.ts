@@ -28,7 +28,8 @@ type StrengthLog = {
   metric: ExerciseMetric;
   value: number;
   targetMuscle: string | null;
-  sets?: Array<{ setNumber: number; value: number }>;
+  loggedAt?: string;
+  sets?: Array<{ setNumber: number; value: number; loggedAt?: string }>;
 };
 
 export async function buildChatgptDataExport(
@@ -99,7 +100,7 @@ export async function buildChatgptDataExport(
       })),
     );
     const additions = Object.values(row.additionalExercises ?? {}).flat();
-    const strengthLogs = buildStrengthLogs(row.weights, row.exerciseSelections, additions, trainingWeek, detailed);
+    const strengthLogs = buildStrengthLogs(row.weights, row.exerciseSelections, additions, trainingWeek, detailed, row.weightLoggedAt);
     return {
       weekStart: row.weekStart,
       completedTasks: tasks.filter((task) => task.completed).length,
@@ -123,7 +124,7 @@ export async function buildChatgptDataExport(
     exercise: string;
     metric: ExerciseMetric;
     targetMuscle: string | null;
-    entries: Array<{ weekStart: string; value: number; sets?: StrengthLog["sets"] }>;
+    entries: Array<{ weekStart: string; value: number; loggedAt?: string; sets?: StrengthLog["sets"] }>;
   }>();
   for (const week of weeklyData) {
     for (const log of week.strengthLogs) {
@@ -136,7 +137,7 @@ export async function buildChatgptDataExport(
         targetMuscle: log.targetMuscle,
         entries: [],
       };
-      item.entries.push({ weekStart: week.weekStart, value: log.value, ...(log.sets ? { sets: log.sets } : {}) });
+      item.entries.push({ weekStart: week.weekStart, value: log.value, ...(log.loggedAt ? { loggedAt: log.loggedAt } : {}), ...(log.sets ? { sets: log.sets } : {}) });
       history.set(log.key, item);
     }
   }
@@ -230,19 +231,23 @@ function buildStrengthLogs(
   additions: AdditionalExercise[],
   trainingWeek: ReturnType<typeof getTrainingWeek>,
   detailed: boolean,
+  loggedAt: Record<string, string> = {},
 ) {
   const tasks = new Map(trainingWeek.flatMap((day) => day.tasks).map((task) => [task.id, task]));
   const values = new Map<string, number>();
   const sets = new Map<string, NonNullable<StrengthLog["sets"]>>();
+  const latest = new Map<string, string>();
   for (const [key, rawValue] of Object.entries(weights ?? {})) {
     const value = Number(rawValue);
     if (!Number.isFinite(value) || value < 0) continue;
     const baseKey = getBaseWeightKey(key);
     values.set(baseKey, Math.max(values.get(baseKey) ?? 0, value));
+    const time = detailed ? loggedAt?.[key] : undefined;
+    if (time && time > (latest.get(baseKey) ?? "")) latest.set(baseKey, time);
     const set = /:set-([1-9]\d*)$/.exec(key);
     if (detailed && set && rawValue.trim() !== "") {
       const entries = sets.get(baseKey) ?? [];
-      entries.push({ setNumber: Number(set[1]), value });
+      entries.push({ setNumber: Number(set[1]), value, ...(time ? { loggedAt: time } : {}) });
       sets.set(baseKey, entries);
     }
   }
@@ -259,6 +264,7 @@ function buildStrengthLogs(
       metric: added?.metric ?? task?.metric ?? getExerciseMetric(taskId),
       value,
       targetMuscle: guide?.target ?? null,
+      ...(latest.has(key) ? { loggedAt: latest.get(key) } : {}),
       ...(sets.has(key) ? { sets: sets.get(key)?.sort((a, b) => a.setNumber - b.setNumber) } : {}),
     }];
   });

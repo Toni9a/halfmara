@@ -6,6 +6,7 @@ from typing import Annotated
 from datetime import date, timedelta
 
 import httpx
+from trends import compute_trends
 from fastmcp import FastMCP
 from pydantic import Field
 
@@ -121,6 +122,15 @@ if SECRET_PATH:
     ) -> dict:
         """Get gym exercise history, including recorded individual set values where available."""
         return await private_feed("strength", from_date, to_date, exercise=exercise)
+
+    @mcp.tool(annotations=READ_ONLY)
+    async def get_my_run_trends(
+        weeks: Annotated[int, Field(ge=1, le=52, description="Weeks of volume and rolling load to return")] = 12,
+        months: Annotated[int, Field(ge=1, le=24, description="Months of summary, pace-at-heart-rate and drift to return")] = 6,
+    ) -> dict:
+        """Get running trends: weekly km with rolling 7/28-day load and acute:chronic ratio, monthly totals, flat-equivalent pace at heart-rate bands, cardiac drift, threshold estimate and hill cost. Same methods as Toni's Strava cardiac-analysis workbook."""
+        data = await private_feed("runs", None, None, 500)
+        return compute_trends(data.get("runs") or [], date.today(), weeks, months)
 
     @mcp.tool(annotations=READ_ONLY)
     async def get_my_week(week_start: Annotated[str, Field(description="Monday of the week, YYYY-MM-DD")]) -> dict:

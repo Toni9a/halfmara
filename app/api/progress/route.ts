@@ -8,6 +8,7 @@ import type { RoutineOverrides } from "@/lib/routine-ai";
 import { TRAINING_DAYS } from "@/lib/routine-ai";
 import { recoverCompletedStrengthExercises } from "@/lib/strength-progress";
 import { getWeekKey } from "@/lib/week-key";
+import { stampWeightLoggedAt } from "@/lib/weight-logged-at";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -109,6 +110,22 @@ export async function POST(request: Request) {
   const exerciseSelections = body.exerciseSelections ?? {};
   const additionalExercises = body.additionalExercises ?? {};
   const routineOverrides = body.routineOverrides ?? { moves: {}, replacements: {} };
+  const [previous] = await getDb()
+    .select({ weights: weeklyProgress.weights, weightLoggedAt: weeklyProgress.weightLoggedAt })
+    .from(weeklyProgress)
+    .where(
+      and(
+        eq(weeklyProgress.userId, user.id),
+        eq(weeklyProgress.weekStart, weekStart),
+      ),
+    )
+    .limit(1);
+  const weightLoggedAt = stampWeightLoggedAt(
+    previous?.weights,
+    previous?.weightLoggedAt,
+    weights,
+    new Date(),
+  );
 
   await getDb()
     .insert(weeklyProgress)
@@ -118,6 +135,7 @@ export async function POST(request: Request) {
       completed: body.completed,
       notes: body.notes,
       weights,
+      weightLoggedAt,
       exerciseSelections,
       additionalExercises,
       routineOverrides,
@@ -129,6 +147,7 @@ export async function POST(request: Request) {
         completed: body.completed,
         notes: body.notes,
         weights,
+        weightLoggedAt,
         exerciseSelections,
         additionalExercises,
         routineOverrides,

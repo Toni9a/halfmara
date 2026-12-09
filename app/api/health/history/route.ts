@@ -3,6 +3,7 @@ import { and, eq, getTableColumns, gte, lte, sql } from "drizzle-orm";
 import { ensureDatabaseSchema, getDb } from "@/db";
 import { healthDaily, healthWorkouts } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { authenticateArchiveToken } from "@/lib/archive-token";
 import { dailyFields, parseDaily } from "@/lib/health-daily";
 import { isHealthWorkoutInput, type HealthWorkoutInput } from "@/lib/health-workouts";
 
@@ -16,10 +17,12 @@ type ArchiveWorkout = HealthWorkoutInput & {
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  const tokenUser = await authenticateArchiveToken(request);
+  if (tokenUser === "invalid") return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!tokenUser && request.headers.get("origin") !== new URL(request.url).origin) {
     return Response.json({ error: "Open the import page in The Full Week." }, { status: 403 });
   }
-  const user = await getCurrentUser();
+  const user = tokenUser ?? await getCurrentUser();
   if (!user) return Response.json({ error: "Sign in to The Full Week." }, { status: 401 });
 
   let input: unknown;

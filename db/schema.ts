@@ -86,6 +86,10 @@ export const weeklyProgress = pgTable(
       .$type<Record<string, string>>()
       .notNull()
       .default({}),
+    weightLoggedAt: jsonb("weight_logged_at")
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
     exerciseSelections: jsonb("exercise_selections")
       .$type<Record<string, string>>()
       .notNull()
