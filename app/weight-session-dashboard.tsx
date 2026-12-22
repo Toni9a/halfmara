@@ -14,7 +14,9 @@ import {
   getWeightKey,
   inferExerciseMetric,
 } from "@/lib/exercise-library";
-import { getSetCount, getSetWeightKey } from "@/lib/strength-progress";
+import { getBaseWeightKey, getSetCount, getSetWeightKey } from "@/lib/strength-progress";
+import { getTrainingWeek } from "@/lib/training-plan";
+import { getWeekKey } from "@/lib/week-key";
 import styles from "./weight-session.module.css";
 
 export type StrengthExercise = {
@@ -118,7 +120,10 @@ export type WeightHistoryEntry = {
   weekStart: string;
   weights: Record<string, string>;
   exerciseSelections: Record<string, string>;
+  additionalExercises?: AdditionalExercises;
 };
+
+type HistoryPoint = { weekStart: string; value: number };
 
 type PlateFaceProps = {
   session: StrengthSession;
@@ -141,15 +146,82 @@ const UPPER_TARGETS = new Set([
   "upper back",
 ]);
 const LOWER_TARGETS = new Set(["abductors", "calves", "glutes", "quads"]);
+const MACHINE_EXERCISES = Object.values(EXERCISE_LIBRARY)
+  .filter((exercise) => exercise.equipment.endsWith(" machine"))
+  .sort((a, b) => a.name.localeCompare(b.name));
+const MACHINE_EXERCISE_IDS = new Set(MACHINE_EXERCISES.map((exercise) => exercise.datasetId));
+
 const DEFAULT_REST_SECONDS = 90;
 
-function getLoggedLoad(weights: Record<string, string>, weightKey: string, setCount: number) {
-  const setLoads = Array.from({ length: setCount }, (_, index) =>
-    Number(weights[getSetWeightKey(weightKey, index + 1)]),
-  ).filter((value) => Number.isFinite(value) && value > 0);
-  if (setLoads.length > 0) return Math.max(...setLoads);
-  const legacyLoad = Number(weights[weightKey]);
-  return Number.isFinite(legacyLoad) && legacyLoad > 0 ? legacyLoad : undefined;
+function getLoggedLoad(weights: Record<string, string>, weightKey: string) {
+  const values = Object.entries(weights)
+    .filter(([key, raw]) => getBaseWeightKey(key) === weightKey && raw.trim() !== "")
+    .map(([, raw]) => Number(raw))
+    .filter((value) => Number.isFinite(value) && value >= 0);
+  return values.length ? Math.max(...values) : undefined;
+}
+
+function getExerciseHistory(rows: WeightHistoryEntry[], exerciseId: string, metric: ExerciseMetric) {
+  return rows.flatMap((row) => {
+    const keys = new Set<string>();
+    for (const exercise of Object.values(row.additionalExercises ?? {}).flat()) {
+      if (exercise.exerciseId === exerciseId && exercise.metric === metric) {
+        keys.add(exercise.id);
+      }
+    }
+    for (const day of getTrainingWeek(row.weekStart)) {
+      for (const task of day.tasks) {
+        if ((task.metric ?? getExerciseMetric(task.id)) !== metric) continue;
+        const selected = task.exerciseId ?? getSelectedExerciseId(task.id, row.exerciseSelections);
+        if (selected === exerciseId) keys.add(getWeightKey(task.id, exerciseId));
+        // Explicit alternative keys identify the movement even if the selection later changed.
+        const alternativeKey = getWeightKey(task.id, exerciseId);
+        if (!task.exerciseId && (alternativeKey !== task.id || getSelectedExerciseId(task.id, {}) === exerciseId)) keys.add(alternativeKey);
+      }
+    }
+    const values = [...keys].flatMap((key) => {
+      const value = getLoggedLoad(row.weights, key);
+      return value === undefined ? [] : [value];
+    });
+    return values.length ? [{ weekStart: row.weekStart, value: Math.max(...values) }] : [];
+  }).sort((a, b) => a.weekStart.localeCompare(b.weekStart));
+}
+
+function HistoryChart({ points, unit }: { points: HistoryPoint[]; unit: string }) {
+  if (!points.length) return <p className={styles.chartEmpty}>No logged sets yet.</p>;
+  const maximum = Math.max(...points.map((point) => point.value), 1);
+  const minimum = Math.min(...points.map((point) => point.value));
+  const floor = Math.max(0, minimum - Math.max(1, (maximum - minimum) * 0.2));
+  const ceiling = maximum + Math.max(1, (maximum - floor) * 0.15);
+  const dates = points.map((point) => Date.parse(point.weekStart));
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+  const x = (index: number) => first === last ? 180 : 44 + (dates[index] - first) / (last - first) * 280;
+  const y = (value: number) => 150 - (value - floor) / (ceiling - floor) * 126;
+  const formatDate = (date: string) => new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(date));
+  return (
+    <>
+      <svg className={styles.historyChart} viewBox="0 0 360 180" role="img" aria-label={`Weekly maximum ${unit.toLowerCase()} progression`}>
+        {[floor, (floor + ceiling) / 2, ceiling].map((value) => (
+          <g key={value}>
+            <line x1="44" x2="324" y1={y(value)} y2={y(value)} stroke="currentColor" opacity=".15" />
+            <text x="38" y={y(value) + 4} textAnchor="end">{Math.round(value * 10) / 10}</text>
+          </g>
+        ))}
+        <polyline points={points.map((point, index) => `${x(index)},${y(point.value)}`).join(" ")} fill="none" stroke="var(--weight-red)" strokeWidth="2.5" />
+        {points.map((point, index) => (
+          <circle key={point.weekStart} cx={x(index)} cy={y(point.value)} r="4" fill="var(--weight-red)">
+            <title>{point.weekStart}: {point.value} {unit}</title>
+          </circle>
+        ))}
+        <text x="44" y="172">{formatDate(points[0].weekStart)}</text>
+        {points.length > 1 ? <text x="324" y="172" textAnchor="end">{formatDate(points[points.length - 1].weekStart)}</text> : null}
+      </svg>
+      <div className={styles.chartEntries}>
+        {[...points].reverse().map((point) => <div key={point.weekStart}><span>{point.weekStart}</span><strong>{point.value} {unit}</strong></div>)}
+      </div>
+    </>
+  );
 }
 
 function formatTimer(seconds: number) {
@@ -245,6 +317,8 @@ export default function WeightSessionDashboard({
   const [restTimer, setRestTimer] = useState<RestTimer | null>(null);
   const [timerNow, setTimerNow] = useState(() => Date.now());
   const [isAddingExercise, setIsAddingExercise] = useState(false);
+  const [editingExerciseId, setEditingExerciseId] = useState<string | null>(null);
+  const [historyExercise, setHistoryExercise] = useState<{ name: string; unit: string; points: HistoryPoint[] } | null>(null);
   const [newExerciseId, setNewExerciseId] = useState(
     Object.keys(EXERCISE_LIBRARY)[0] ?? "",
   );
@@ -293,6 +367,8 @@ export default function WeightSessionDashboard({
       })),
     [additionalExercises, exerciseSelections, sessions],
   );
+  const weekStart = getWeekKey();
+  const allHistory = useMemo(() => [...weightHistory, { weekStart, weights, exerciseSelections, additionalExercises }], [weightHistory, weekStart, weights, exerciseSelections, additionalExercises]);
   const activeSession =
     displaySessions.find((session) => session.id === activeSessionId) ??
     displaySessions[0];
@@ -315,14 +391,14 @@ export default function WeightSessionDashboard({
     : 0;
 
   useEffect(() => {
-    if (!activeGuide) return;
+    if (!activeGuide && !historyExercise) return;
 
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setGuideExerciseId(null);
+      if (event.key === "Escape") { setGuideExerciseId(null); setHistoryExercise(null); }
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [activeGuide]);
+  }, [activeGuide, historyExercise]);
 
   const progress = useMemo(() => {
     if (!activeSession?.exercises.length) return 0;
@@ -394,27 +470,36 @@ export default function WeightSessionDashboard({
   }
 
   function openAddExercise() {
-    const firstExerciseId = relevantExerciseIds[0] ?? "";
+    setEditingExerciseId(null);
+    const firstExerciseId = relevantExerciseIds[0] ?? MACHINE_EXERCISES[0]?.datasetId ?? "";
     setNewExerciseId(firstExerciseId);
     setNewPrescription("3 × 10");
     setNewMetric(inferExerciseMetric(firstExerciseId));
     setIsAddingExercise(true);
   }
 
+  function editExercise(exercise: StrengthExercise) {
+    if (!exercise.libraryId) return;
+    setEditingExerciseId(exercise.id);
+    setNewExerciseId(exercise.libraryId);
+    setNewPrescription(exercise.prescription ?? "3 × 10");
+    setNewMetric(exercise.metric ?? inferExerciseMetric(exercise.libraryId));
+    setIsAddingExercise(true);
+  }
+
   function addExercise() {
     if (!newExerciseId || !EXERCISE_LIBRARY[newExerciseId]) return;
     const exercise: AdditionalExercise = {
-      id: `extra-${crypto.randomUUID()}`,
+      id: editingExerciseId ?? `extra-${crypto.randomUUID()}`,
       exerciseId: newExerciseId,
       prescription: newPrescription.trim().slice(0, 40) || "3 × 10",
       metric: newMetric,
     };
     setAdditionalExercises({
       ...additionalExercises,
-      [activeSession.id]: [
-        ...(additionalExercises[activeSession.id] ?? []),
-        exercise,
-      ],
+      [activeSession.id]: editingExerciseId
+        ? (additionalExercises[activeSession.id] ?? []).map((item) => item.id === editingExerciseId ? exercise : item)
+        : [...(additionalExercises[activeSession.id] ?? []), exercise],
     });
     setIsAddingExercise(false);
   }
@@ -550,15 +635,13 @@ export default function WeightSessionDashboard({
               const unit = metric === "reps" ? "REPS" : "KG";
               const isExpanded = expandedExerciseId === exercise.id;
               const setCount = getSetCount(exercise.prescription);
-              const currentLoad = getLoggedLoad(weights, weightKey, setCount);
-              const previousMax = metric === "kg"
-                ? weightHistory.reduce<number | undefined>((highest, history) => {
-                    const load = getLoggedLoad(history.weights, weightKey, setCount);
-                    if (load === undefined) return highest;
-                    return highest === undefined ? load : Math.max(highest, load);
-                  }, undefined)
-                : undefined;
-              const deloadTarget = deloadPercent && previousMax
+              const currentLoad = getLoggedLoad(weights, weightKey);
+              const points = selectedExerciseId ? getExerciseHistory(allHistory, selectedExerciseId, metric) : [];
+              const priorPoints = points.filter((point) => point.weekStart !== weekStart);
+              const previousMax = priorPoints.length ? Math.max(...priorPoints.map((point) => point.value)) : undefined;
+              const max = points.length ? Math.max(...points.map((point) => point.value)) : undefined;
+              const reps = exercise.prescription?.match(/[×x]\s*(\d+(?:[–-]\d+)?|AMRAP)/i)?.[1];
+              const deloadTarget = metric === "kg" && deloadPercent && previousMax
                 ? Math.round((previousMax * deloadPercent) / 2.5) * 2.5
                 : undefined;
               return (
@@ -580,15 +663,23 @@ export default function WeightSessionDashboard({
                       {exercise.prescription ?? "COMPLETE"}
                     </span>
                   </button>
-                  <button
-                    className={styles.setSummary}
-                    type="button"
-                    onClick={() => setExpandedExerciseId(isExpanded ? null : exercise.id)}
-                    aria-label={`Log sets for ${exercise.name}`}
-                  >
-                    <strong>{currentLoad ?? "—"}</strong>
-                    <span>{currentLoad ? unit : `${setCount} SET${setCount === 1 ? "" : "S"}`}</span>
-                  </button>
+                  <div className={styles.exerciseStats}>
+                    <button
+                      className={styles.setSummary}
+                      type="button"
+                      onClick={() => setExpandedExerciseId(isExpanded ? null : exercise.id)}
+                      aria-label={`Log sets for ${exercise.name}`}
+                    >
+                      <strong>{currentLoad ?? "—"}</strong>
+                      <span>{currentLoad !== undefined ? unit : `${setCount} SET${setCount === 1 ? "" : "S"}`}</span>
+                      {reps ? <small>{reps} REPS</small> : null}
+                    </button>
+                    {selectedExerciseId ? (
+                      <button className={styles.maxButton} type="button" aria-label={`Show history for ${exercise.name}`} onClick={() => setHistoryExercise({ name: exercise.name, unit, points })}>
+                        MAX {max !== undefined ? `${max} ${unit}` : "—"} ↗
+                      </button>
+                    ) : null}
+                  </div>
                   {exerciseGuide ? (
                     <button
                       className={styles.infoButton}
@@ -670,21 +761,12 @@ export default function WeightSessionDashboard({
                               ALTERNATE ↻
                             </button>
                           ) : exercise.isAdditional ? (
-                            <button className={styles.removeButton} type="button" onClick={() => removeExercise(exercise.id)}>
-                              REMOVE
-                            </button>
+                            <div className={styles.editActions}>
+                              <button className={styles.alternateButton} type="button" onClick={() => editExercise(exercise)}>EDIT</button>
+                              <button className={styles.removeButton} type="button" onClick={() => removeExercise(exercise.id)}>REMOVE</button>
+                            </div>
                           ) : <span />}
-                          <div className={styles.weightHistory} aria-label={`Previous weights for ${exercise.name}`}>
-                            {weightHistory.slice(0, 2).map((history, historyIndex) => {
-                              const historyLoad = getLoggedLoad(history.weights, weightKey, setCount);
-                              return (
-                                <span key={history.weekStart}>
-                                  {historyIndex === 0 ? "LAST WEEK" : "2 WEEKS"}
-                                  <strong>{historyLoad ? `${historyLoad} ${unit}` : "—"}</strong>
-                                </span>
-                              );
-                            })}
-                          </div>
+
                         </div>
                       </div>
                     </div>
@@ -702,6 +784,19 @@ export default function WeightSessionDashboard({
         </div>
       </div>
 
+      {historyExercise ? (
+        <div className={styles.guideBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setHistoryExercise(null); }}>
+          <section className={`${styles.guideDialog} ${styles.textGuideDialog}`} role="dialog" aria-modal="true" aria-labelledby="history-title">
+            <button className={styles.guideClose} type="button" aria-label="Close history" onClick={() => setHistoryExercise(null)}>×</button>
+            <div className={styles.guideCopy}>
+              <p>WEIGHT PROGRESSION · WEEKLY MAX</p>
+              <h3 id="history-title">{historyExercise.name}</h3>
+              <HistoryChart points={historyExercise.points} unit={historyExercise.unit} />
+            </div>
+          </section>
+        </div>
+      ) : null}
+
       {activeGuide ? (
         <div
           className={styles.guideBackdrop}
@@ -711,7 +806,7 @@ export default function WeightSessionDashboard({
           }}
         >
           <section
-            className={styles.guideDialog}
+            className={`${styles.guideDialog} ${activeGuide.gifUrl ? "" : styles.textGuideDialog}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="exercise-guide-title"
@@ -725,41 +820,47 @@ export default function WeightSessionDashboard({
             >
               ×
             </button>
-            <div className={styles.guideMedia}>
-              <Image
-                src={activeGuide.gifUrl}
-                alt={`${activeGuide.name} exercise demonstration`}
-                width={180}
-                height={180}
-                unoptimized
-              />
-              <a
-                href="https://gymvisual.com/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                © Gym visual
-              </a>
-            </div>
+            {activeGuide.gifUrl ? (
+              <div className={styles.guideMedia}>
+                <Image
+                  src={activeGuide.gifUrl}
+                  alt={`${activeGuide.name} exercise demonstration`}
+                  width={180}
+                  height={180}
+                  unoptimized
+                />
+                <a
+                  href="https://gymvisual.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  © Gym visual
+                </a>
+              </div>
+            ) : null}
             <div className={styles.guideCopy}>
-              <p>EXERCISE GUIDE · {activeGuide.datasetId}</p>
+              <p>EXERCISE GUIDE{activeGuide.gifUrl ? ` · ${activeGuide.datasetId}` : ""}</p>
               <h3 id="exercise-guide-title">{activeGuide.name}</h3>
               <dl>
                 <div><dt>Equipment</dt><dd>{activeGuide.equipment}</dd></div>
                 <div><dt>Target</dt><dd>{activeGuide.target}</dd></div>
-                <div><dt>Also works</dt><dd>{activeGuide.muscles.join(", ")}</dd></div>
+                {activeGuide.muscles.length > 0 ? (
+                  <div><dt>Also works</dt><dd>{activeGuide.muscles.join(", ")}</dd></div>
+                ) : null}
               </dl>
               <ol>
                 {activeGuide.steps.map((step) => <li key={step}>{step}</li>)}
               </ol>
-              <a
-                className={styles.datasetLink}
-                href="https://github.com/hasaneyldrm/exercises-dataset"
-                target="_blank"
-                rel="noreferrer"
-              >
-                SOURCE DATASET ↗
-              </a>
+              {activeGuide.gifUrl ? (
+                <a
+                  className={styles.datasetLink}
+                  href="https://github.com/hasaneyldrm/exercises-dataset"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  SOURCE DATASET ↗
+                </a>
+              ) : null}
             </div>
           </section>
         </div>
@@ -789,7 +890,7 @@ export default function WeightSessionDashboard({
             </button>
             <div className={styles.addExerciseForm}>
               <p>ADD TO {activeSession.title}</p>
-              <h3 id="add-exercise-title">ONE MORE.</h3>
+              <h3 id="add-exercise-title">{editingExerciseId ? "EDIT EXERCISE" : "ONE MORE."}</h3>
               <label>
                 EXERCISE
                 <select
@@ -799,15 +900,19 @@ export default function WeightSessionDashboard({
                     setNewMetric(inferExerciseMetric(event.target.value));
                   }}
                 >
-                  {relevantExerciseIds.map((exerciseId) => EXERCISE_LIBRARY[exerciseId]).map((exercise) => (
+                  <optgroup label="Other exercises for this session">
+                    {[...new Set([...relevantExerciseIds, newExerciseId])].filter((id) => !MACHINE_EXERCISE_IDS.has(id)).map((id) => (
+                      <option key={id} value={id}>{EXERCISE_LIBRARY[id].name}</option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Machine exercises">
+                    {MACHINE_EXERCISES.map((exercise) => (
                       <option key={exercise.datasetId} value={exercise.datasetId}>
                         {exercise.name}
                       </option>
                     ))}
+                  </optgroup>
                 </select>
-                <small>
-                  Showing movements relevant to this {activeSession.title.toLowerCase()} session.
-                </small>
               </label>
               <label>
                 SETS / REPS
@@ -835,7 +940,7 @@ export default function WeightSessionDashboard({
                 </button>
               </fieldset>
               <button className={styles.confirmAddButton} type="button" onClick={addExercise}>
-                ADD TO SESSION
+                {editingExerciseId ? "SAVE CHANGES" : "ADD TO SESSION"}
               </button>
             </div>
           </section>

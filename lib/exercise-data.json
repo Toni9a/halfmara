@@ -890,5 +890,163 @@
       "Repeat for the desired number of repetitions."
     ],
     "gifPath": "videos/1396-Y4QlY8z.gif"
+  },
+  {
+    "id": "mach-chest-press",
+    "name": "machine chest press",
+    "equipment": "leverage machine",
+    "target": "pectorals",
+    "muscles": [
+      "triceps",
+      "delts"
+    ],
+    "steps": [
+      "Set the seat so the handles line up with your mid-chest.",
+      "Press the handles forward, then return them slowly."
+    ]
+  },
+  {
+    "id": "mach-shoulder",
+    "name": "machine shoulder press",
+    "equipment": "leverage machine",
+    "target": "delts",
+    "muscles": [
+      "triceps"
+    ],
+    "steps": [
+      "Set the seat so the handles start around shoulder height.",
+      "Press overhead, then lower the handles with control."
+    ]
+  },
+  {
+    "id": "mach-seated-row",
+    "name": "machine seated row",
+    "equipment": "leverage machine",
+    "target": "upper back",
+    "muscles": [
+      "lats",
+      "biceps"
+    ],
+    "steps": [
+      "Sit upright and grip the handles with your arms extended.",
+      "Pull the handles toward your ribs, then return slowly."
+    ]
+  },
+  {
+    "id": "mach-pulldown",
+    "name": "machine lat pulldown",
+    "equipment": "leverage machine",
+    "target": "lats",
+    "muscles": [
+      "biceps",
+      "upper back"
+    ],
+    "steps": [
+      "Sit with your thighs secured under the pad and grip the bar overhead.",
+      "Pull the bar toward your upper chest, then let it rise slowly."
+    ]
+  },
+  {
+    "id": "mach-pec-deck",
+    "name": "pec deck fly",
+    "equipment": "leverage machine",
+    "target": "pectorals",
+    "muscles": [
+      "delts"
+    ],
+    "steps": [
+      "Set the seat so the handles are around chest height.",
+      "Bring the handles together in front of you, then open your arms with control."
+    ]
+  },
+  {
+    "id": "mach-leg-ext",
+    "name": "machine leg extension",
+    "equipment": "leverage machine",
+    "target": "quads",
+    "muscles": [],
+    "steps": [
+      "Line your knees up with the machine pivot and set the pad just above your ankles.",
+      "Straighten your knees, then lower the pad slowly."
+    ]
+  },
+  {
+    "id": "mach-leg-curl",
+    "name": "seated leg curl",
+    "equipment": "leverage machine",
+    "target": "hamstrings",
+    "muscles": [],
+    "steps": [
+      "Line your knees up with the pivot and secure the thigh pad.",
+      "Curl your heels down and back, then return slowly."
+    ]
+  },
+  {
+    "id": "mach-hack-squat",
+    "name": "hack squat machine",
+    "equipment": "sled machine",
+    "target": "quads",
+    "muscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "steps": [
+      "Set your shoulders against the pads and place your feet flat on the platform.",
+      "Bend your knees to lower the sled, then push through your feet to stand."
+    ]
+  },
+  {
+    "id": "mach-hip-abduct",
+    "name": "machine hip abduction",
+    "equipment": "leverage machine",
+    "target": "abductors",
+    "muscles": [
+      "glutes"
+    ],
+    "steps": [
+      "Sit with the pads against the outside of your thighs.",
+      "Press your knees apart, then bring them back slowly."
+    ]
+  },
+  {
+    "id": "mach-calf-raise",
+    "name": "machine seated calf raise",
+    "equipment": "leverage machine",
+    "target": "calves",
+    "muscles": [],
+    "steps": [
+      "Place the balls of your feet on the platform and secure the pads over your thighs.",
+      "Lift your heels, then lower them with control."
+    ]
+  },
+  {
+    "id": "smith-incline",
+    "name": "smith machine incline bench press",
+    "equipment": "smith machine",
+    "target": "pectorals",
+    "muscles": [
+      "delts",
+      "triceps"
+    ],
+    "steps": [
+      "Position an incline bench beneath the Smith machine bar.",
+      "Set the safety stops and grip the bar slightly wider than shoulder width.",
+      "Lower the bar toward your upper chest, then press upward and re-rack the bar."
+    ]
+  },
+  {
+    "id": "mach-dips",
+    "name": "assisted dips",
+    "equipment": "leverage machine",
+    "target": "triceps",
+    "muscles": [
+      "pectorals",
+      "delts"
+    ],
+    "steps": [
+      "Set the assistance weight and place your knees or feet on the support pad.",
+      "Grip the handles and lower with control by bending your elbows.",
+      "Press back up while keeping your shoulders stable."
+    ]
   }
 ]

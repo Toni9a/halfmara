@@ -36,6 +36,7 @@ export async function GET() {
         weekStart: weeklyProgress.weekStart,
         weights: weeklyProgress.weights,
         exerciseSelections: weeklyProgress.exerciseSelections,
+        additionalExercises: weeklyProgress.additionalExercises,
       })
       .from(weeklyProgress)
       .where(
@@ -44,8 +45,7 @@ export async function GET() {
           lt(weeklyProgress.weekStart, weekStart),
         ),
       )
-      .orderBy(desc(weeklyProgress.weekStart))
-      .limit(26),
+      .orderBy(desc(weeklyProgress.weekStart)),
   ]);
 
   const progress = currentRows[0];

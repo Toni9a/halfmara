@@ -7,7 +7,7 @@ export type ExerciseGuide = {
   target: string;
   muscles: string[];
   steps: string[];
-  gifUrl: string;
+  gifUrl: string | null;
 };
 
 export type ExerciseMetric = "kg" | "reps";
@@ -28,7 +28,7 @@ type ExerciseRecord = {
   target: string;
   muscles: string[];
   steps: string[];
-  gifPath: string;
+  gifPath?: string;
 };
 
 const RAW_MEDIA_BASE =
@@ -45,7 +45,7 @@ export const EXERCISE_LIBRARY: Record<string, ExerciseGuide> =
         target: exercise.target,
         muscles: exercise.muscles,
         steps: exercise.steps,
-        gifUrl: `${RAW_MEDIA_BASE}${exercise.gifPath}`,
+        gifUrl: exercise.gifPath ? `${RAW_MEDIA_BASE}${exercise.gifPath}` : null,
       },
     ]),
   );
@@ -62,7 +62,7 @@ export const EXERCISE_OPTIONS: Record<string, string[]> = {
   "wed-split": ["0410", "0381", "0431"],
   "wed-calves": ["1373", "1379", "0409"],
   "wed-tibs": ["0763", "1000", "1396"],
-  "thu-push": ["0314", "0047", "0662"],
+  "thu-push": ["0314", "0047", "0662", "smith-incline"],
   "thu-pull": ["2330", "0652", "0017"],
   "thu-arms": ["0334", "0178", "0380"],
   "thu-core": ["0979", "0276", "0464"],

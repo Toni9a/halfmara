@@ -374,7 +374,7 @@
 
 .exerciseRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 76px 34px 34px;
+  grid-template-columns: minmax(0, 1fr) 94px 34px 34px;
   align-items: center;
   width: 100%;
   min-height: 67px;
@@ -732,35 +732,6 @@
   color: #fff;
 }
 
-.weightHistory {
-  display: flex;
-  justify-content: flex-end;
-  gap: 14px;
-  min-width: 0;
-}
-
-.weightHistory > span {
-  display: grid;
-  gap: 2px;
-  color: #77746d;
-  font-size: 7px;
-  font-weight: 900;
-  letter-spacing: .08em;
-  text-align: right;
-}
-
-.weightHistory strong {
-  color: var(--weight-ink);
-  font-size: 9px;
-}
-
-.exerciseDone .weightHistory > span,
-.exerciseDone .weightHistory strong {
-  color: var(--weight-paper);
-}
-
-.exerciseDone .weightHistory > span { opacity: .68; }
-
 .srOnly {
   position: absolute;
   width: 1px;
@@ -794,6 +765,11 @@
   border: 1px solid var(--weight-ink);
   background: var(--weight-paper);
   box-shadow: 0 30px 80px rgba(0, 0, 0, .28);
+}
+
+.guideDialog.textGuideDialog {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(520px, 100%);
 }
 
 .guideDialog.addDialog {
@@ -1132,7 +1108,7 @@
   }
 
   .exerciseRow {
-    grid-template-columns: minmax(0, 1fr) 68px 30px 28px;
+    grid-template-columns: minmax(0, 1fr) 85px 30px 28px;
     min-height: 61px;
   }
 
@@ -1148,7 +1124,6 @@
   .setGrid > div + div { border-top: 1px solid currentColor; border-left: 0; }
   .setLoggerHeading { align-items: flex-start; }
 
-  .weightHistory { gap: 8px; }
 
   .prescription {
     display: none;
@@ -1194,3 +1169,65 @@
     animation: none;
   }
 }
+
+.setSummary small {
+  color: inherit;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.exerciseStats {
+  display: grid;
+  justify-items: stretch;
+  align-content: center;
+  min-width: 0;
+}
+
+.maxButton {
+  padding: 2px 5px 6px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 8px;
+  font-weight: 900;
+  text-align: right;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.maxButton:hover { color: var(--weight-red); }
+.maxButton:focus-visible { outline: 2px solid var(--weight-red); }
+
+.editActions {
+  display: flex;
+  gap: 10px;
+}
+
+.historyChart {
+  width: 100%;
+  height: auto;
+  margin: 12px 0 4px;
+  color: inherit;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.historyChart text { fill: currentColor; }
+
+.chartEntries {
+  display: grid;
+  gap: 4px;
+  max-height: 180px;
+  overflow: auto;
+  font-size: 12px;
+}
+
+.chartEntries > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(23, 23, 23, .15);
+}
+
+.chartEmpty { margin-top: 24px; }
