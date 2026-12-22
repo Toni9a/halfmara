@@ -56,6 +56,7 @@ export async function GET() {
         weights: progress.weights,
         exerciseSelections: progress.exerciseSelections,
         additionalExercises: progress.additionalExercises,
+        prescriptions: progress.routineOverrides?.prescriptions,
       })
     : { completed: {}, recoveredIds: [] };
   let recoveredAt: Date | null = null;
@@ -213,7 +214,11 @@ function isRoutineOverrides(value: unknown): value is RoutineOverrides {
         typeof item.detail === "string" && item.detail.length <= 200;
     },
   );
-  return movesValid && replacementsValid;
+  const prescriptionsValid = input.prescriptions === undefined || (
+    isStringRecord(input.prescriptions, 40) &&
+    Object.keys(input.prescriptions as Record<string, string>).every((key) => key.length <= 80)
+  );
+  return movesValid && replacementsValid && prescriptionsValid;
 }
 
 function isAdditionalExercises(value: unknown): value is AdditionalExercises {

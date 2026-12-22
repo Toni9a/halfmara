@@ -26,6 +26,7 @@ export function recoverCompletedStrengthExercises(input: {
   weights: Record<string, string>;
   exerciseSelections: Record<string, string>;
   additionalExercises: AdditionalExercises;
+  prescriptions?: Record<string, string>;
 }) {
   const completed = { ...input.completed };
   const recoveredIds: string[] = [];
@@ -37,7 +38,7 @@ export function recoverCompletedStrengthExercises(input: {
         getSelectedExerciseId(task.id, input.exerciseSelections);
       if (!exerciseId) continue;
       const weightKey = getWeightKey(task.id, exerciseId);
-      if (!hasAllSetEntries(input.weights, weightKey, getSetCount(task.detail))) continue;
+      if (!hasAllSetEntries(input.weights, weightKey, getSetCount(input.prescriptions?.[task.id] ?? task.detail))) continue;
       completed[task.id] = true;
       recoveredIds.push(task.id);
     }

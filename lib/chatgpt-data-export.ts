@@ -93,7 +93,7 @@ export async function buildChatgptDataExport(
         taskId: task.id,
         exercise: row.routineOverrides?.replacements?.[task.id]?.title ?? task.title,
         prescription:
-          row.routineOverrides?.replacements?.[task.id]?.detail ?? task.detail ?? null,
+          row.routineOverrides?.prescriptions?.[task.id] ?? row.routineOverrides?.replacements?.[task.id]?.detail ?? task.detail ?? null,
         category: task.category ?? (task.exerciseId ? "strength" : "other"),
         optional: Boolean(task.optional),
         completed: Boolean(row.completed?.[task.id]),

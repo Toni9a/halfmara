@@ -47,7 +47,7 @@ export const DEFAULT_STRENGTH_SESSIONS: StrengthSession[] = [
       { id: "mon-push", name: "BENCH PRESS", prescription: "4 × 6" },
       { id: "mon-pull", name: "CHEST-SUPPORTED ROW", prescription: "4 × 8" },
       { id: "mon-shoulders", name: "SHOULDER PRESS", prescription: "3 × 8" },
-      { id: "mon-accessory", name: "PULL-UPS", prescription: "3 × AMRAP" },
+      { id: "mon-accessory", name: "PULL-UPS", prescription: "3 sets" },
       { id: "mon-core", name: "HANGING KNEE RAISE", prescription: "3 × 12" },
     ],
   },
@@ -103,6 +103,8 @@ export type WeightSessionDashboardProps = {
   additionalExercises?: AdditionalExercises;
   defaultAdditionalExercises?: AdditionalExercises;
   weightHistory?: WeightHistoryEntry[];
+  prescriptions?: Record<string, string>;
+  onPrescriptionChange?: (taskId: string, prescription: string) => void;
   deloadPercent?: number;
   activeSessionId?: string;
   defaultSessionId?: string;
@@ -290,6 +292,8 @@ export default function WeightSessionDashboard({
   additionalExercises: controlledAdditionalExercises,
   defaultAdditionalExercises = {},
   weightHistory = [],
+  prescriptions: controlledPrescriptions,
+  onPrescriptionChange,
   deloadPercent,
   activeSessionId: controlledSessionId,
   defaultSessionId,
@@ -312,6 +316,11 @@ export default function WeightSessionDashboard({
   const [internalAdditionalExercises, setInternalAdditionalExercises] =
     useState<AdditionalExercises>(defaultAdditionalExercises);
   const [guideExerciseId, setGuideExerciseId] = useState<string | null>(null);
+  const [guideTaskId, setGuideTaskId] = useState<string | null>(null);
+  const [guideSetCount, setGuideSetCount] = useState(3);
+  const [guideReps, setGuideReps] = useState("");
+  const [internalPrescriptions, setInternalPrescriptions] = useState<Record<string, string>>({});
+  const prescriptions = controlledPrescriptions ?? internalPrescriptions;
   const [expandedExerciseId, setExpandedExerciseId] = useState<string | null>(null);
   const [completedSets, setCompletedSets] = useState<Record<string, boolean>>({});
   const [restTimer, setRestTimer] = useState<RestTimer | null>(null);
@@ -347,6 +356,7 @@ export default function WeightSessionDashboard({
                 ? undefined
                 : getSelectedExercise(exercise.id, exerciseSelections)?.name.toUpperCase()) ??
               exercise.name,
+            prescription: prescriptions[exercise.id] ?? exercise.prescription,
             metric: exercise.metric ?? getExerciseMetric(exercise.id),
           })),
           ...(additionalExercises[session.id] ?? []).flatMap((exercise) => {
@@ -365,9 +375,12 @@ export default function WeightSessionDashboard({
           }),
         ],
       })),
-    [additionalExercises, exerciseSelections, sessions],
+    [additionalExercises, exerciseSelections, prescriptions, sessions],
   );
   const weekStart = getWeekKey();
+  const lastWeekDate = new Date(`${weekStart}T12:00:00Z`);
+  lastWeekDate.setUTCDate(lastWeekDate.getUTCDate() - 7);
+  const lastWeekStart = lastWeekDate.toISOString().slice(0, 10);
   const allHistory = useMemo(() => [...weightHistory, { weekStart, weights, exerciseSelections, additionalExercises }], [weightHistory, weekStart, weights, exerciseSelections, additionalExercises]);
   const activeSession =
     displaySessions.find((session) => session.id === activeSessionId) ??
@@ -467,6 +480,33 @@ export default function WeightSessionDashboard({
       setInternalAdditionalExercises(next);
     }
     onAdditionalExercisesChange?.(next);
+  }
+
+  function openExerciseGuide(exercise: StrengthExercise, exerciseId: string) {
+    setGuideTaskId(exercise.id);
+    setGuideSetCount(getSetCount(exercise.prescription));
+    setGuideReps(exercise.prescription?.match(/[×x]\s*(\d+(?:[–-]\d+)?)/i)?.[1] ?? "");
+    setGuideExerciseId(exerciseId);
+  }
+
+  function saveGuidePrescription() {
+    if (!guideTaskId) return;
+    const prescription = guideReps.trim()
+      ? `${guideSetCount} × ${guideReps.trim()}`
+      : `${guideSetCount} set${guideSetCount === 1 ? "" : "s"}`;
+    const extras = additionalExercises[activeSession.id] ?? [];
+    if (extras.some((exercise) => exercise.id === guideTaskId)) {
+      setAdditionalExercises({
+        ...additionalExercises,
+        [activeSession.id]: extras.map((exercise) => exercise.id === guideTaskId ? { ...exercise, prescription } : exercise),
+      });
+    } else {
+      if (controlledPrescriptions === undefined) {
+        setInternalPrescriptions((current) => ({ ...current, [guideTaskId]: prescription }));
+      }
+      onPrescriptionChange?.(guideTaskId, prescription);
+    }
+    setGuideExerciseId(null);
   }
 
   function openAddExercise() {
@@ -640,6 +680,7 @@ export default function WeightSessionDashboard({
               const priorPoints = points.filter((point) => point.weekStart !== weekStart);
               const previousMax = priorPoints.length ? Math.max(...priorPoints.map((point) => point.value)) : undefined;
               const max = points.length ? Math.max(...points.map((point) => point.value)) : undefined;
+              const lastWeekLoad = priorPoints.find((point) => point.weekStart === lastWeekStart)?.value;
               const reps = exercise.prescription?.match(/[×x]\s*(\d+(?:[–-]\d+)?|AMRAP)/i)?.[1];
               const deloadTarget = metric === "kg" && deloadPercent && previousMax
                 ? Math.round((previousMax * deloadPercent) / 2.5) * 2.5
@@ -672,12 +713,15 @@ export default function WeightSessionDashboard({
                     >
                       <strong>{currentLoad ?? "—"}</strong>
                       <span>{currentLoad !== undefined ? unit : `${setCount} SET${setCount === 1 ? "" : "S"}`}</span>
-                      {reps ? <small>{reps} REPS</small> : null}
+                      {reps ? <small>{reps === "AMRAP" ? "AMRAP" : `${reps} REPS`}</small> : null}
                     </button>
                     {selectedExerciseId ? (
-                      <button className={styles.maxButton} type="button" aria-label={`Show history for ${exercise.name}`} onClick={() => setHistoryExercise({ name: exercise.name, unit, points })}>
-                        MAX {max !== undefined ? `${max} ${unit}` : "—"} ↗
-                      </button>
+                      <>
+                        <span className={styles.lastWeekLoad}>LAST WEEK {lastWeekLoad !== undefined ? `${lastWeekLoad} ${unit}` : "—"}</span>
+                        <button className={styles.maxButton} type="button" aria-label={`Show history for ${exercise.name}`} onClick={() => setHistoryExercise({ name: exercise.name, unit, points })}>
+                          MAX {max !== undefined ? `${max} ${unit}` : "—"} ↗
+                        </button>
+                      </>
                     ) : null}
                   </div>
                   {exerciseGuide ? (
@@ -685,7 +729,7 @@ export default function WeightSessionDashboard({
                       className={styles.infoButton}
                       type="button"
                       aria-label={`How to do ${exercise.name}`}
-                      onClick={() => setGuideExerciseId(selectedExerciseId ?? null)}
+                      onClick={() => { if (selectedExerciseId) openExerciseGuide(exercise, selectedExerciseId); }}
                     >
                       i
                     </button>
@@ -841,6 +885,17 @@ export default function WeightSessionDashboard({
             <div className={styles.guideCopy}>
               <p>EXERCISE GUIDE{activeGuide.gifUrl ? ` · ${activeGuide.datasetId}` : ""}</p>
               <h3 id="exercise-guide-title">{activeGuide.name}</h3>
+              <form className={styles.guidePrescription} onSubmit={(event) => { event.preventDefault(); saveGuidePrescription(); }}>
+                <label>
+                  SETS
+                  <input type="number" min={1} max={6} required value={guideSetCount} onChange={(event) => setGuideSetCount(Number(event.target.value))} />
+                </label>
+                <label>
+                  REPS PER SET
+                  <input value={guideReps} onChange={(event) => setGuideReps(event.target.value)} pattern="[1-9][0-9]*(?:(?:-|–)[1-9][0-9]*)?" maxLength={12} placeholder="—" inputMode="numeric" />
+                </label>
+                <button type="submit">SAVE</button>
+              </form>
               <dl>
                 <div><dt>Equipment</dt><dd>{activeGuide.equipment}</dd></div>
                 <div><dt>Target</dt><dd>{activeGuide.target}</dd></div>

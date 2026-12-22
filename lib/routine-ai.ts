@@ -18,6 +18,7 @@ export type RoutineReplacement = {
 export type RoutineOverrides = {
   moves: Record<string, TrainingDayName>;
   replacements: Record<string, RoutineReplacement>;
+  prescriptions?: Record<string, string>;
 };
 
 export type RoutineChange = {

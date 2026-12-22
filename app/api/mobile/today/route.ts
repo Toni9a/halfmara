@@ -69,12 +69,13 @@ export async function GET() {
       const exerciseId = task.exerciseId ?? getSelectedExerciseId(task.id, selections);
       const guide = exerciseId ? EXERCISE_LIBRARY[exerciseId] : undefined;
       if (!exerciseId || !guide) return [];
+      const prescription = progress?.routineOverrides?.prescriptions?.[task.id] ?? task.detail;
       return [{
         id: task.id,
         exerciseId,
         name: (task.exerciseId ? task.title : guide.name).toUpperCase(),
-        prescription: task.detail ?? "Complete",
-        setCount: getSetCount(task.detail),
+        prescription: prescription ?? "Complete",
+        setCount: getSetCount(prescription),
         metric: task.metric ?? getExerciseMetric(task.id),
         weightKey: getWeightKey(task.id, exerciseId),
       }];

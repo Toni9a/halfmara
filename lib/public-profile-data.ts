@@ -280,7 +280,7 @@ function buildPublicPlan(row: {
       const nextTask = {
         ...task,
         title: selected?.name.toUpperCase() ?? replacement?.title ?? task.title,
-        detail: replacement?.detail ?? task.detail,
+        detail: overrides.prescriptions?.[task.id] ?? replacement?.detail ?? task.detail,
       };
       const destination = overrides.moves?.[task.id] ?? sourceDay.day;
       (byName.get(destination) ?? byName.get(sourceDay.day))?.tasks.push(nextTask);

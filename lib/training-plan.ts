@@ -38,7 +38,7 @@ export const BASE_WEEK: TrainingDay[] = [
       { id: "mon-push", title: "BARBELL BENCH PRESS", detail: "4 × 6" },
       { id: "mon-pull", title: "DUMBBELL INCLINE ROW", detail: "4 × 8" },
       { id: "mon-shoulders", title: "DUMBBELL SEATED SHOULDER PRESS", detail: "3 × 8" },
-      { id: "mon-accessory", title: "PULL-UP", detail: "3 × AMRAP" },
+      { id: "mon-accessory", title: "PULL-UP", detail: "3 sets" },
       { id: "mon-core", title: "HANGING KNEE RAISE", detail: "3 × 12" },
       { id: "mon-run", title: "5–8 KM ZONE 2 RUN", detail: "Conversational effort", optional: true },
     ],

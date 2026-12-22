@@ -219,7 +219,8 @@ export default function Planner({ user }: { user: AuthUser }) {
         Object.keys(localAdditionalExercises).length > 0;
       const hasRoutineOverrides =
         Object.keys(localRoutineOverrides.moves ?? {}).length > 0 ||
-        Object.keys(localRoutineOverrides.replacements ?? {}).length > 0;
+        Object.keys(localRoutineOverrides.replacements ?? {}).length > 0 ||
+        Object.keys(localRoutineOverrides.prescriptions ?? {}).length > 0;
       const localUpdatedAt =
         storedUpdatedAt || (hasLocalData || hasRoutineOverrides ? Date.now() : 0);
 
@@ -342,9 +343,11 @@ export default function Planner({ user }: { user: AuthUser }) {
     for (const sourceDay of plannedWeek) {
       for (const task of sourceDay.tasks) {
         const replacement = routineOverrides.replacements?.[task.id];
-        const nextTask = replacement
-          ? { ...task, title: replacement.title, detail: replacement.detail }
-          : task;
+        const nextTask = {
+          ...task,
+          title: replacement?.title ?? task.title,
+          detail: routineOverrides.prescriptions?.[task.id] ?? replacement?.detail ?? task.detail,
+        };
         const destination = routineOverrides.moves?.[task.id] ?? sourceDay.day;
         (byName.get(destination) ?? byName.get(sourceDay.day))?.tasks.push(nextTask);
       }
@@ -390,6 +393,7 @@ export default function Planner({ user }: { user: AuthUser }) {
     const validDays = new Set<string>(TRAINING_DAYS);
     setRoutineOverrides((current) => {
       const next: RoutineOverrides = {
+        ...current,
         moves: { ...(current.moves ?? {}) },
         replacements: { ...(current.replacements ?? {}) },
       };
@@ -565,6 +569,14 @@ export default function Planner({ user }: { user: AuthUser }) {
                 exerciseSelections={exerciseSelections}
                 additionalExercises={additionalExercises}
                 weightHistory={weightHistory}
+                prescriptions={routineOverrides.prescriptions}
+                onPrescriptionChange={(taskId, prescription) => {
+                  setRoutineOverrides((current) => ({
+                    ...current,
+                    prescriptions: { ...current.prescriptions, [taskId]: prescription },
+                  }));
+                  setUpdatedAt(Date.now());
+                }}
                 deloadPercent={taperWeek ? 0.6 : undefined}
                 onExerciseChange={(exerciseId, isComplete) => {
                   setCompleted((current) => ({

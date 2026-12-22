@@ -1231,3 +1231,49 @@
 }
 
 .chartEmpty { margin-top: 24px; }
+
+.lastWeekLoad {
+  padding: 1px 5px 1px 0;
+  color: inherit;
+  font-size: 8px;
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.guidePrescription {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.guidePrescription label {
+  display: grid;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .06em;
+}
+
+.guidePrescription input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid currentColor;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+}
+
+.guidePrescription button {
+  padding: 10px 12px;
+  border: 1px solid var(--weight-ink);
+  background: var(--weight-ink);
+  color: var(--weight-paper);
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
