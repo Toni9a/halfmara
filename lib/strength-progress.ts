@@ -16,6 +16,22 @@ export function getSetWeightKey(weightKey: string, setNumber: number) {
   return `${weightKey}:set-${setNumber}`;
 }
 
+/** Optional reps done on a weighted set. The set's own value stays the kg lifted. */
+export function getSetRepsKey(setKey: string) {
+  return `${setKey}:reps`;
+}
+
+/** Reps and held weight sit beside the logged values and must not be read as loads. */
+export function isSetExtraKey(key: string) {
+  return /:(?:reps|load)$/.test(key);
+}
+
+/** Lowest rep target, or undefined for distances, times and open sets. */
+export function getTargetReps(prescription?: string) {
+  const match = prescription?.match(/[×x]\s*(\d+)(?:[–-]\d+)?(?!\d)\s*(m|sec|s|min)?\b/i);
+  return match && !match[2] ? match[1] : undefined;
+}
+
 export function getBaseWeightKey(weightKey: string) {
   return weightKey.replace(/:set-\d+$/, "");
 }
@@ -34,6 +50,12 @@ export function recoverCompletedStrengthExercises(input: {
   for (const day of getTrainingWeek(input.weekStart)) {
     for (const task of day.tasks) {
       if (completed[task.id]) continue;
+      if (task.log) {
+        if (!hasAllSetEntries(input.weights, task.id, getSetCount(input.prescriptions?.[task.id] ?? task.detail))) continue;
+        completed[task.id] = true;
+        recoveredIds.push(task.id);
+        continue;
+      }
       const exerciseId = task.exerciseId ??
         getSelectedExerciseId(task.id, input.exerciseSelections);
       if (!exerciseId) continue;

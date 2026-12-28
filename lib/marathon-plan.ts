@@ -94,24 +94,40 @@ const BACK: Record<Phase, BackDose> = {
   race: { extension: "", birdDog: "1 × 8 each side", sidePlank: "1 × 20 sec each side", deadBug: "1 × 8", carry: "" },
 };
 
-const PLYOS: Partial<Record<Phase, string>> = {
-  base: "Pogo hops 3 × 20 · A-skips 2 × 20 m · ankle hops 2 × 15 · low box step-off 2 × 6",
-  build: "Single-leg pogos 3 × 10 each · bounding 3 × 30 m · skips for height 3 × 20 m · box jump 3 × 5",
-  spec: "Pogo hops 2 × 20 · A-skips 2 × 20 m",
-  peak: "Pogo hops 2 × 20 · A-skips 2 × 20 m",
-  cut: "Pogo hops 2 × 20",
-  taper: "Pogo hops 2 × 15",
+type Drill = [key: string, title: string, detail: string, unit: "sec" | "reps" | "m", load?: boolean];
+
+const PLYOS: Partial<Record<Phase, Drill[]>> = {
+  base: [["pogo", "POGO HOPS", "3 × 20", "reps"], ["askip", "A-SKIPS", "2 × 20 m", "m"], ["ankle", "ANKLE HOPS", "2 × 15", "reps"], ["stepoff", "LOW BOX STEP-OFF", "2 × 6", "reps"]],
+  build: [["slpogo", "SINGLE-LEG POGOS", "3 × 10 each side", "reps"], ["bound", "BOUNDING", "3 × 30 m", "m"], ["highskip", "SKIPS FOR HEIGHT", "3 × 20 m", "m"], ["boxjump", "BOX JUMP", "3 × 5", "reps"]],
+  spec: [["pogo", "POGO HOPS", "2 × 20", "reps"], ["askip", "A-SKIPS", "2 × 20 m", "m"]],
+  peak: [["pogo", "POGO HOPS", "2 × 20", "reps"], ["askip", "A-SKIPS", "2 × 20 m", "m"]],
+  cut: [["pogo", "POGO HOPS", "2 × 20", "reps"]],
+  taper: [["pogo", "POGO HOPS", "2 × 15", "reps"]],
 };
 
-const ISOMETRICS: Partial<Record<Phase, string>> = {
-  base: "Bent-knee calf 4 × 30–45 s · calf hold 3 × 30 s · wall sit 4 × 45 s · glute bridge 3 × 30 s · Copenhagen plank 2 × 20 s",
-  build: "Bent-knee calf 4 × 30–45 s, add load · calf hold 3 × 30 s · wall sit 4 × 45 s · glute bridge 3 × 30 s · Copenhagen plank 2 × 30 s",
-  cut: "Bent-knee calf hold 2 × 45 s · wall sit 2 × 45 s · single-leg glute bridge 2 × 30 s each",
-  taper: "Bent-knee calf hold 3 × 30 s · single-leg calf hold 2 × 30 s each · wall sit 3 × 30 s",
-  taper2: "Bent-knee calf hold 3 × 30 s · single-leg calf hold 2 × 30 s each",
+const FULL_ISOMETRICS = (calf: string, copenhagen: string): Drill[] => [
+  ["calfbent", "BENT-KNEE CALF HOLD", calf, "sec", true],
+  ["calftop", "SINGLE-LEG CALF HOLD", "3 × 30 sec each side · at the top", "sec"],
+  ["wallsit", "WALL SIT", "4 × 45 sec", "sec"],
+  ["bridge", "SINGLE-LEG GLUTE BRIDGE HOLD", "3 × 30 sec each side", "sec"],
+  ["copenhagen", "COPENHAGEN PLANK", copenhagen, "sec"],
+];
+const ISOMETRICS: Partial<Record<Phase, Drill[]>> = {
+  base: FULL_ISOMETRICS("4 × 30–45 sec · weighted", "2 × 20 sec each side"),
+  build: FULL_ISOMETRICS("4 × 30–45 sec · add weight", "2 × 30 sec each side"),
+  spec: FULL_ISOMETRICS("4 × 30–45 sec · keep the build weight", "2 × 30 sec each side"),
+  peak: FULL_ISOMETRICS("4 × 30–45 sec · keep the build weight", "2 × 30 sec each side"),
+  cut: [["calfbent", "BENT-KNEE CALF HOLD", "2 × 45 sec · weighted", "sec", true], ["wallsit", "WALL SIT", "2 × 45 sec", "sec"], ["bridge", "SINGLE-LEG GLUTE BRIDGE HOLD", "2 × 30 sec each side", "sec"]],
+  taper: [["calfbent", "BENT-KNEE CALF HOLD", "3 × 30 sec · weighted", "sec", true], ["calftop", "SINGLE-LEG CALF HOLD", "2 × 30 sec each side · at the top", "sec"], ["wallsit", "WALL SIT", "3 × 30 sec", "sec"]],
+  taper2: [["calfbent", "BENT-KNEE CALF HOLD", "3 × 30 sec", "sec", true], ["calftop", "SINGLE-LEG CALF HOLD", "2 × 30 sec each side · at the top", "sec"]],
 };
-ISOMETRICS.spec = ISOMETRICS.build;
-ISOMETRICS.peak = ISOMETRICS.build;
+
+/** IDs start "tue-plyo-" or "thu-iso-": lib/drill-log.ts recognises logs by that prefix. */
+function drills(day: string, group: "plyo" | "iso", list: Drill[] = []): TrainingTask[] {
+  return list.map(([key, title, detail, unit, load]) => ({
+    id: `${day}-${group}-${key}`, title, detail, category: "other", group, log: { unit, ...(load ? { load } : {}) },
+  }));
+}
 
 /** Leg task IDs keep their "wed-" prefix so logged weights and swaps carry over. */
 function tuesdayLegs(phase: Phase): TrainingTask[] {
@@ -149,7 +165,7 @@ function backWork(day: "mon" | "wed" | "fri" | "sun", phase: Phase): TrainingTas
   const dose = BACK[phase];
   return [
     back(`${day}-birddog`, "BIRD DOG", dose.birdDog),
-    back(`${day}-sideplank`, "SIDE PLANK", dose.sidePlank),
+    { ...back(`${day}-sideplank`, "SIDE PLANK", dose.sidePlank), log: { unit: "sec" } },
     back(`${day}-deadbug`, "DEAD BUG", dose.deadBug),
   ];
 }
@@ -213,7 +229,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
         : "Warm up properly, run the session, then legs later in the day. Turn the reps into easy running if your back tightens.",
       tasks: [
         prep("tue-warmup", "10 MIN WARM-UP", phase === "cut" || phase === "taper2" ? "Easy jog · leg swings · hip circles" : "Easy jog · leg swings · 2 calf holds · 1 wall sit"),
-        ...(plyos ? [prep("tue-plyos", "PLYOMETRICS", plyos)] : []),
+        ...drills("tue", "plyo", plyos),
         run("tue-intervals", QUALITY[phase], `${km.tue} KM total · ${paceDetail}`, km.tue),
         stretch("tue-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL),
         ...legs,
@@ -239,7 +255,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
         lift("thu-backext", "BACK EXTENSION", dose.extension, "back"),
         lift("thu-carry", "SUITCASE CARRY", dose.carry, "back"),
         lift("thu-core", "BAND PALLOF PRESS", phase === "cut" || phase.startsWith("taper") ? "2 × 12" : "3 × 12", "back"),
-        ...(ISOMETRICS[phase] ? [prep("thu-iso", "ISOMETRICS", ISOMETRICS[phase])] : []),
+        ...drills("thu", "iso", ISOMETRICS[phase]),
         ...(km.thu ? [] : [stretch("thu-mobility", "20 MIN MOBILITY", "Hips, ankles and upper back")]),
       ],
     },
@@ -266,7 +282,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
       label: phase === "base" || phase === "build" || phase === "cut" ? "SINGLE-LEG + BACK" : "STABILITY + BACK", focus: phaseName,
       note: "No running today. Slow, controlled reps, and lighter than Tuesday.",
       tasks: [
-        ...(sundayPlyos && plyos ? [prep("sun-plyos", "PLYOMETRICS", plyos)] : []),
+        ...(sundayPlyos ? drills("sun", "plyo", plyos) : []),
         ...sundaySession(phase),
         ...backWork("sun", phase),
         stretch("sun-apt", "APT ROUTINE", "10–15 min · anterior pelvic tilt routine"),
@@ -278,7 +294,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
 function raceWeek(weekStart: string): TrainingDay[] {
   const focus = PHASE_NAMES.race;
   return withDates(weekStart, [
-    { label: "REST + LIGHT CORE", focus, note: "Last strength touch of the block. Keep it easy.", tasks: [...backWork("mon", "race"), prep("mon-iso", "CALF HOLDS", "Bent-knee calf hold 2 × 30 s"), stretch("mon-stretch", "15 MIN STRETCH", STRETCH_DETAIL)] },
+    { label: "REST + LIGHT CORE", focus, note: "Last strength touch of the block. Keep it easy.", tasks: [...backWork("mon", "race"), ...drills("mon", "iso", [["calfbent", "BENT-KNEE CALF HOLD", "2 × 30 sec", "sec", true]]), stretch("mon-stretch", "15 MIN STRETCH", STRETCH_DETAIL)] },
     { label: "LAST MARATHON PACE", focus, runTitle: "8 KM WITH 3 KM AT PACE", note: "A reminder of race pace, nothing more.", tasks: [prep("tue-warmup", "10 MIN WARM-UP", "Easy jog · leg swings · hip circles"), run("tue-intervals", "8 KM WITH 3 KM AT PACE", "3 KM at 5:00–5:05 /KM inside an easy run", 8), stretch("tue-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL)] },
     { label: "EASY RUN", focus, runTitle: "6 KM EASY", note: "Short and relaxed.", tasks: [run("wed-run", "6 KM EASY", EASY, 6), stretch("wed-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL)] },
     { label: "REST + MOBILITY", focus, note: "Rest day.", tasks: [stretch("thu-mobility", "20 MIN MOBILITY", "Hips, ankles and upper back")] },

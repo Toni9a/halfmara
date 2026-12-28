@@ -2,7 +2,7 @@
 
 import type { AdditionalExercise } from "@/lib/exercise-library";
 import { getDaysToMarathon } from "@/lib/marathon-plan";
-import { isDayComplete, type TrainingDay } from "@/lib/training-plan";
+import { isDayComplete, type TrainingDay, type TrainingTask } from "@/lib/training-plan";
 import TaskChecklist from "./task-checklist";
 
 const BACK_FEEL = [
@@ -23,6 +23,9 @@ export default function TodayPanel({
   onComplete,
   onAlternate,
   onOpenDay,
+  weights,
+  weightHistory,
+  onLog,
 }: {
   day: TrainingDay;
   week: TrainingDay[];
@@ -35,6 +38,9 @@ export default function TodayPanel({
   onComplete: (key: string) => void;
   onAlternate: (taskId: string) => void;
   onOpenDay: (day: string) => void;
+  weights: Record<string, string>;
+  weightHistory: Array<{ weekStart: string; weights: Record<string, string> }>;
+  onLog: (task: TrainingTask, key: string, value: string) => void;
 }) {
   const run = day.tasks.find((task) => task.category === "run");
   const ids = [...day.tasks.map((task) => task.id), ...extras.map((exercise) => exercise.id)];
@@ -100,6 +106,9 @@ export default function TodayPanel({
           exerciseSelections={exerciseSelections}
           onComplete={onComplete}
           onAlternate={onAlternate}
+          weights={weights}
+          weightHistory={weightHistory}
+          onLog={onLog}
         />
       </div>
     </section>

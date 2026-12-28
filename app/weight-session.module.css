@@ -625,6 +625,8 @@
   min-width: 0;
 }
 
+.setGrid .setReps { grid-column: 1 / -1; order: 1; margin-top: 6px; }
+
 .setGrid input {
   width: 48px;
   min-width: 0;
@@ -1121,6 +1123,8 @@
   }
 
   .setGrid { grid-template-columns: 1fr; }
+  .setGrid > div { grid-template-columns: 1fr 1fr auto; }
+  .setGrid .setReps { grid-column: auto; order: 0; margin-top: 0; }
   .setGrid > div + div { border-top: 1px solid currentColor; border-left: 0; }
   .setLoggerHeading { align-items: flex-start; }
 

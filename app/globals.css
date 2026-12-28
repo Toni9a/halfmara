@@ -910,6 +910,17 @@ footer { display: flex; justify-content: space-between; padding: 34px 0 55px; fo
   transform: translateY(-50%);
 }
 .task-alternate:hover { background: var(--ink); color: var(--paper); }
+.task-row-wrap:has(> .drill-log) .task-alternate { top: 24px; transform: none; }
+.drill-log { padding: 4px 14px 24px; }
+.drill-sets { display: flex; flex-wrap: wrap; gap: 14px 22px; }
+.drill-sets label { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 5px; }
+.drill-sets label span { grid-column: 1 / -1; color: #66635c; font-size: 11px; font-weight: 800; }
+.drill-sets input { width: 58px; min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; color: inherit; font: inherit; font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.drill-sets input::placeholder { color: #aaa69d; }
+.drill-sets input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.drill-sets small { font-size: 11px; font-weight: 800; }
+.drill-timer { min-height: 48px; margin-top: 18px; padding: 0 22px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; cursor: pointer; }
+.drill-log > p { margin: 14px 0 0; color: #66635c; font-size: 13px; line-height: 1.45; }
 .task-number { color: var(--muted); font-size: 12px; font-weight: 800; }
 .task-copy { display: flex; flex-direction: column; gap: 5px; }
 .task-copy strong { font-size: clamp(18px, 2.1vw, 26px); letter-spacing: -.025em; }
@@ -1147,7 +1158,9 @@ footer { display: flex; justify-content: space-between; padding: 34px 0 55px; fo
   .task-copy { padding-right: 10px; }
   .task-row.has-alternate .task-copy { padding-right: 52px; }
   .task-alternate { right: 47px; width: 40px; padding: 0; font-size: 0; }
-  .task-alternate::after { font-size: 14px; content: "↻"; }
+  .task-alternate:not(.task-log-toggle)::after { font-size: 14px; content: "↻"; }
+  .task-alternate.task-log-toggle { width: 44px; min-height: 36px; font-size: 10px; letter-spacing: 0; }
+  .drill-log { padding-inline: 5px; }
   .task-copy strong { font-size: 16px; }
   .task-copy small { font-size: 11px; }
   .run-step { grid-template-columns: 48px 1fr; }

@@ -15,6 +15,7 @@ import {
   isTaperWeek,
   getStrengthSessionId,
 } from "@/lib/training-plan";
+import { isSetExtraKey } from "@/lib/strength-progress";
 import { getWeekKey } from "@/lib/week-key";
 
 export const runtime = "nodejs";
@@ -149,7 +150,7 @@ export async function POST(request: Request) {
   const setKey = `${body.weightKey}:set-${body.setNumber}`;
   const weights = { ...(progress?.weights ?? {}), [setKey]: body.value };
   const loggedLoads = Object.entries(weights)
-    .filter(([key]) => key.startsWith(`${body.weightKey}:set-`))
+    .filter(([key]) => key.startsWith(`${body.weightKey}:set-`) && !isSetExtraKey(key))
     .map(([, value]) => Number(value))
     .filter((value) => Number.isFinite(value) && value > 0);
   if (loggedLoads.length > 0) weights[body.weightKey] = String(Math.max(...loggedLoads));

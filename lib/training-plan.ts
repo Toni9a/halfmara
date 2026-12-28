@@ -1,12 +1,14 @@
 import { MARATHON_WEEKS } from "@/lib/marathon-plan";
 
-export type TaskGroup = "prep" | "run" | "gym" | "back" | "stretch";
+export type TaskGroup = "prep" | "plyo" | "run" | "gym" | "back" | "iso" | "stretch";
 
 export const TASK_GROUP_LABELS: Record<TaskGroup, string> = {
-  prep: "PREP + SPRING",
+  prep: "WARM-UP",
+  plyo: "PLYOMETRICS",
   run: "RUN",
   gym: "GYM",
   back: "LOWER BACK + CORE",
+  iso: "ISOMETRICS",
   stretch: "STRETCH",
 };
 
@@ -22,6 +24,8 @@ export type TrainingTask = {
   group?: TaskGroup;
   /** Planned run distance, used to match imported runs. */
   km?: number;
+  /** Holds and jumps are logged per set; the set count comes from detail. */
+  log?: { unit: "sec" | "reps" | "m"; load?: boolean };
 };
 
 export type NutritionTarget = {

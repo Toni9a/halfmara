@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   type AdditionalExercise,
   EXERCISE_LIBRARY,
@@ -7,7 +8,9 @@ import {
   getSelectedExercise,
   getSelectedExerciseId,
 } from "@/lib/exercise-library";
+import { getLastDrillEntry } from "@/lib/drill-log";
 import { groupTasks, TASK_GROUP_LABELS, type TrainingTask } from "@/lib/training-plan";
+import DrillLogger from "./drill-logger";
 
 export default function TaskChecklist({
   tasks,
@@ -16,6 +19,9 @@ export default function TaskChecklist({
   exerciseSelections,
   onComplete,
   onAlternate,
+  weights,
+  weightHistory,
+  onLog,
 }: {
   tasks: TrainingTask[];
   extras: AdditionalExercise[];
@@ -23,7 +29,11 @@ export default function TaskChecklist({
   exerciseSelections: Record<string, string>;
   onComplete: (key: string) => void;
   onAlternate: (taskId: string) => void;
+  weights: Record<string, string>;
+  weightHistory: Array<{ weekStart: string; weights: Record<string, string> }>;
+  onLog: (task: TrainingTask, key: string, value: string) => void;
 }) {
+  const [openLog, setOpenLog] = useState<string | null>(null);
   const groups = groupTasks(tasks);
   const indexById = new Map(tasks.map((task, index) => [task.id, index]));
 
@@ -43,7 +53,7 @@ export default function TaskChecklist({
             return (
               <div className="task-row-wrap" key={task.id}>
                 <button
-                  className={`task-row ${completed[task.id] ? "is-complete" : ""} ${canSwap ? "has-alternate" : ""}`}
+                  className={`task-row ${completed[task.id] ? "is-complete" : ""} ${canSwap || task.log ? "has-alternate" : ""}`}
                   onClick={() => onComplete(task.id)}
                   aria-pressed={Boolean(completed[task.id])}
                   type="button"
@@ -64,6 +74,25 @@ export default function TaskChecklist({
                   >
                     ALTERNATE ↻
                   </button>
+                ) : null}
+                {task.log ? (
+                  <button
+                    className="task-alternate task-log-toggle"
+                    type="button"
+                    onClick={() => setOpenLog(openLog === task.id ? null : task.id)}
+                    aria-expanded={openLog === task.id}
+                    aria-label={`${openLog === task.id ? "Close" : "Open"} log for ${task.title}`}
+                  >
+                    {openLog === task.id ? "CLOSE" : "LOG"}
+                  </button>
+                ) : null}
+                {task.log && openLog === task.id ? (
+                  <DrillLogger
+                    task={task}
+                    weights={weights}
+                    last={getLastDrillEntry(task.id, weights, weightHistory)}
+                    onLog={onLog}
+                  />
                 ) : null}
               </div>
             );

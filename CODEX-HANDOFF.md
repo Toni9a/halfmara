@@ -79,6 +79,8 @@ Relevant files:
 - Tasks carry a `group` (prep, run, gym, back, stretch) and runs carry a planned `km`. Tuesday is the heavy leg day in these weeks, so use `getStrengthSessionId` rather than assuming Wednesday.
 - `app/today-panel.tsx` replaces the intro during the block. `app/task-checklist.tsx` is the grouped tick list shared with the day view.
 - Task titles and details appear on public profiles, so keep them to the exercise itself.
+- Isometric holds (`<day>-iso-*`, plus `<day>-sideplank`) and plyometric drills (`<day>-plyo-*`) are logged per set in `weights` as `<taskId>:set-N` in the task's `log.unit` (sec, reps or m), with an optional held weight at `<taskId>:load`. Weighted sets can carry reps at `<weightKey>:set-N:reps`. Anything that reads `weights` as loads must skip `isSetExtraKey` and `isDrillKey`.
+- The private feed returns those as `kind` (strength, isometric, plyometric), `metric`, `sets[].value`, `sets[].reps` and `loadKg`. Drill logs stay off public profiles.
 - `POST /api/health/history` accepts `replaceSplits: true`, which overwrites only the saved splits of runs already stored under the same ID.
 
 ## View-only public profiles

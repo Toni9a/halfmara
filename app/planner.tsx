@@ -29,6 +29,7 @@ import {
 } from "@/lib/routine-ai";
 import TodayPanel from "./today-panel";
 import TaskChecklist from "./task-checklist";
+import { getDrillSetKeys } from "@/lib/drill-log";
 import { getMarathonWeekInfo } from "@/lib/marathon-plan";
 import {
   getRunSessionsForWeek,
@@ -395,6 +396,14 @@ export default function Planner({ user }: { user: AuthUser }) {
     setCompleted((current) => ({ ...current, [key]: !current[key] }));
     setUpdatedAt(Date.now());
   };
+  const logDrill = (task: Task, key: string, value: string) => {
+    const next = { ...weights, [key]: value };
+    setWeights((current) => ({ ...current, [key]: value }));
+    if (getDrillSetKeys(task).every((setKey) => next[setKey])) {
+      setCompleted((current) => ({ ...current, [task.id]: true }));
+    }
+    setUpdatedAt(Date.now());
+  };
   const alternateTask = (taskId: string) => {
     const nextExerciseId = getNextExerciseId(taskId, exerciseSelections);
     if (!nextExerciseId) return;
@@ -480,6 +489,9 @@ export default function Planner({ user }: { user: AuthUser }) {
               }}
               onComplete={toggleTask}
               onAlternate={alternateTask}
+              weights={weights}
+              weightHistory={weightHistory}
+              onLog={logDrill}
               onOpenDay={(day) => {
                 setActiveDay(day);
                 window.scrollTo({ top: 0, behavior: "smooth" });
@@ -717,6 +729,9 @@ export default function Planner({ user }: { user: AuthUser }) {
           onBack={closeDetail}
           onComplete={toggleTask}
           onAlternate={alternateTask}
+          weights={weights}
+          weightHistory={weightHistory}
+          onLog={logDrill}
           onNote={(value) => {
             setNotes((current) => ({ ...current, [active.day]: value }));
             setUpdatedAt(Date.now());
@@ -742,6 +757,9 @@ function DayDetail({
   onBack,
   onComplete,
   onAlternate,
+  weights,
+  weightHistory,
+  onLog,
   onNote,
   onNavigate,
 }: {
@@ -753,6 +771,9 @@ function DayDetail({
   onBack: () => void;
   onComplete: (key: string) => void;
   onAlternate: (taskId: string) => void;
+  weights: Record<string, string>;
+  weightHistory: WeightHistoryEntry[];
+  onLog: (task: Task, key: string, value: string) => void;
   onNote: (value: string) => void;
   onNavigate: (direction: number) => void;
 }) {
@@ -795,6 +816,9 @@ function DayDetail({
           exerciseSelections={exerciseSelections}
           onComplete={onComplete}
           onAlternate={onAlternate}
+          weights={weights}
+          weightHistory={weightHistory}
+          onLog={onLog}
         />
       </div>
 

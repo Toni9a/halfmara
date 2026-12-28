@@ -14,7 +14,7 @@ import {
   getWeightKey,
   inferExerciseMetric,
 } from "@/lib/exercise-library";
-import { getBaseWeightKey, getSetCount, getSetWeightKey } from "@/lib/strength-progress";
+import { getBaseWeightKey, getSetCount, getSetRepsKey, getSetWeightKey, getTargetReps } from "@/lib/strength-progress";
 import { getTrainingWeek } from "@/lib/training-plan";
 import { getWeekKey } from "@/lib/week-key";
 import styles from "./weight-session.module.css";
@@ -560,6 +560,7 @@ export default function WeightSessionDashboard({
     setNumber: number,
     setKey: string,
     setCount: number,
+    targetReps?: string,
   ) {
     if (!weights[setKey]) return;
     const completionKey = `${exerciseId}:${setNumber}`;
@@ -576,6 +577,8 @@ export default function WeightSessionDashboard({
       onCompletedChange?.(nextCompleted);
     }
     if (!isDone) {
+      const repsKey = getSetRepsKey(setKey);
+      if (targetReps && !weights[repsKey]) updateWeight(exerciseId, "", targetReps, repsKey);
       const now = new Date().getTime();
       setTimerNow(now);
       setRestTimer({
@@ -683,6 +686,7 @@ export default function WeightSessionDashboard({
               const max = points.length ? Math.max(...points.map((point) => point.value)) : undefined;
               const lastWeekLoad = priorPoints.find((point) => point.weekStart === lastWeekStart)?.value;
               const reps = exercise.prescription?.match(/[×x]\s*(\d+(?:[–-]\d+)?|AMRAP)/i)?.[1];
+              const targetReps = metric === "kg" ? getTargetReps(exercise.prescription) : undefined;
               const deloadTarget = metric === "kg" && deloadPercent && previousMax
                 ? Math.round((previousMax * deloadPercent) / 2.5) * 2.5
                 : undefined;
@@ -779,10 +783,23 @@ export default function WeightSessionDashboard({
                                   />
                                   <small>{unit}</small>
                                 </label>
+                                {targetReps ? (
+                                  <label className={styles.setReps}>
+                                    <input
+                                      type="text"
+                                      inputMode="numeric"
+                                      value={weights[getSetRepsKey(setKey)] ?? ""}
+                                      onChange={(event) => updateWeight(exercise.id, "", event.target.value.replace(/\D/g, "").slice(0, 3), getSetRepsKey(setKey))}
+                                      placeholder={targetReps}
+                                      aria-label={`Reps for ${exercise.name}, set ${setNumber}`}
+                                    />
+                                    <small>REPS</small>
+                                  </label>
+                                ) : null}
                                 <button
                                   type="button"
                                   disabled={!weights[setKey]}
-                                  onClick={() => completeSet(exercise.id, setNumber, setKey, setCount)}
+                                  onClick={() => completeSet(exercise.id, setNumber, setKey, setCount, targetReps)}
                                 >
                                   {setDone ? "✓" : "DONE"}
                                 </button>
@@ -824,7 +841,7 @@ export default function WeightSessionDashboard({
             + ADD EXERCISE
           </button>
           <p className={styles.hint}>
-            Open a movement to log every set. Marking a set done starts a 90-second rest timer.
+            Open a movement to log every set. Marking a set done fills in the planned reps if you left them blank, and starts a 90-second rest timer.
           </p>
         </div>
       </div>

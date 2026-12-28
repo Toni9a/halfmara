@@ -12,7 +12,8 @@ import {
   type ExerciseMetric,
 } from "@/lib/exercise-library";
 import { getTrainingWeek } from "@/lib/training-plan";
-import { getBaseWeightKey } from "@/lib/strength-progress";
+import { getDrillLoadKey, isDrillKey, type DrillUnit } from "@/lib/drill-log";
+import { getBaseWeightKey, getSetRepsKey, isSetExtraKey } from "@/lib/strength-progress";
 
 export type ChatgptDataFilters = {
   from?: string;
@@ -22,14 +23,19 @@ export type ChatgptDataFilters = {
   limit: number;
 };
 
+type LogMetric = ExerciseMetric | DrillUnit;
+type LogKind = "strength" | "isometric" | "plyometric";
+
 type StrengthLog = {
   key: string;
   exercise: string;
-  metric: ExerciseMetric;
+  kind: LogKind;
+  metric: LogMetric;
   value: number;
+  loadKg?: number;
   targetMuscle: string | null;
   loggedAt?: string;
-  sets?: Array<{ setNumber: number; value: number; loggedAt?: string }>;
+  sets?: Array<{ setNumber: number; value: number; reps?: number; loggedAt?: string }>;
 };
 
 export async function buildChatgptDataExport(
@@ -122,9 +128,10 @@ export async function buildChatgptDataExport(
   const history = new Map<string, {
     key: string;
     exercise: string;
-    metric: ExerciseMetric;
+    kind: LogKind;
+    metric: LogMetric;
     targetMuscle: string | null;
-    entries: Array<{ weekStart: string; value: number; loggedAt?: string; sets?: StrengthLog["sets"] }>;
+    entries: Array<{ weekStart: string; value: number; loadKg?: number; loggedAt?: string; sets?: StrengthLog["sets"] }>;
   }>();
   for (const week of weeklyData) {
     for (const log of week.strengthLogs) {
@@ -133,11 +140,12 @@ export async function buildChatgptDataExport(
       const item = history.get(log.key) ?? {
         key: log.key,
         exercise: log.exercise,
+        kind: log.kind,
         metric: log.metric,
         targetMuscle: log.targetMuscle,
         entries: [],
       };
-      item.entries.push({ weekStart: week.weekStart, value: log.value, ...(log.loggedAt ? { loggedAt: log.loggedAt } : {}), ...(log.sets ? { sets: log.sets } : {}) });
+      item.entries.push({ weekStart: week.weekStart, value: log.value, ...(log.loadKg === undefined ? {} : { loadKg: log.loadKg }), ...(log.loggedAt ? { loggedAt: log.loggedAt } : {}), ...(log.sets ? { sets: log.sets } : {}) });
       history.set(log.key, item);
     }
   }
@@ -238,6 +246,8 @@ function buildStrengthLogs(
   const sets = new Map<string, NonNullable<StrengthLog["sets"]>>();
   const latest = new Map<string, string>();
   for (const [key, rawValue] of Object.entries(weights ?? {})) {
+    if (isSetExtraKey(key)) continue;
+    if (isDrillKey(key) && rawValue.trim() === "") continue;
     const value = Number(rawValue);
     if (!Number.isFinite(value) || value < 0) continue;
     const baseKey = getBaseWeightKey(key);
@@ -247,7 +257,8 @@ function buildStrengthLogs(
     const set = /:set-([1-9]\d*)$/.exec(key);
     if (detailed && set && rawValue.trim() !== "") {
       const entries = sets.get(baseKey) ?? [];
-      entries.push({ setNumber: Number(set[1]), value, ...(time ? { loggedAt: time } : {}) });
+      const reps = readNumber(weights[getSetRepsKey(key)]);
+      entries.push({ setNumber: Number(set[1]), value, ...(reps === undefined ? {} : { reps }), ...(time ? { loggedAt: time } : {}) });
       sets.set(baseKey, entries);
     }
   }
@@ -258,16 +269,29 @@ function buildStrengthLogs(
     const exerciseId = added?.exerciseId ?? explicitExerciseId ?? task?.exerciseId ??
       getSelectedExerciseId(taskId, selections) ?? getDefaultExerciseId(taskId);
     const guide = exerciseId ? EXERCISE_LIBRARY[exerciseId] : undefined;
+    const loadKg = isDrillKey(key) ? readNumber(weights[getDrillLoadKey(key)]) : undefined;
     return [{
       key,
-      exercise: guide?.name ?? humanizeTaskId(taskId),
-      metric: added?.metric ?? task?.metric ?? getExerciseMetric(taskId),
+      exercise: guide?.name ?? (task?.log ? toSentence(task.title) : humanizeTaskId(taskId)),
+      kind: !isDrillKey(key) ? "strength" : key.includes("-plyo-") ? "plyometric" : "isometric",
+      metric: task?.log?.unit ?? added?.metric ?? task?.metric ?? getExerciseMetric(taskId),
       value,
       targetMuscle: guide?.target ?? null,
+      ...(loadKg === undefined ? {} : { loadKg }),
       ...(latest.has(key) ? { loggedAt: latest.get(key) } : {}),
       ...(sets.has(key) ? { sets: sets.get(key)?.sort((a, b) => a.setNumber - b.setNumber) } : {}),
     }];
   });
+}
+
+function readNumber(raw?: string) {
+  if (!raw?.trim()) return undefined;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+function toSentence(title: string) {
+  return title.charAt(0) + title.slice(1).toLocaleLowerCase("en-GB");
 }
 
 function inRange(date: string, filters: Pick<ChatgptDataFilters, "from" | "to">) {

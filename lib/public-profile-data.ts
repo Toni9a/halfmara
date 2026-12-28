@@ -14,7 +14,8 @@ import {
 } from "@/lib/exercise-library";
 import { EMPTY_ROUTINE_OVERRIDES, type RoutineOverrides } from "@/lib/routine-ai";
 import { getWeekKey } from "@/lib/week-key";
-import { getBaseWeightKey } from "@/lib/strength-progress";
+import { isDrillKey } from "@/lib/drill-log";
+import { getBaseWeightKey, isSetExtraKey } from "@/lib/strength-progress";
 import {
   getRunSessionsForWeek,
   getTrainingWeek,
@@ -231,6 +232,7 @@ function buildExerciseSeries(
     const additional = Object.values(row.additionalExercises ?? {}).flat();
     const weeklyValues = new Map<string, number>();
     for (const [weightKey, rawValue] of Object.entries(row.weights ?? {})) {
+      if (isSetExtraKey(weightKey) || isDrillKey(weightKey)) continue;
       const value = Number(rawValue);
       if (!Number.isFinite(value) || value < 0) continue;
       const baseKey = getBaseWeightKey(weightKey);
