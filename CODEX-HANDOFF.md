@@ -73,6 +73,14 @@ Relevant files:
 - Public profiles show the current taper split immediately even before the user creates the current week's first progress row. Nutrition targets remain private.
 - The Lock Screen agenda uses the same dated training-plan source, so the authenticated wallpaper routes automatically show the taper session, completion state, and daily calorie/macronutrient targets. After 20 September they return to the normal programme with the site.
 
+## London Marathon block (28 December 2026 to 25 April 2027)
+
+- `lib/marathon-plan.ts` holds the weekly distances, daily sessions and progressions. `getTrainingWeek` picks it up by week key, then returns to the normal programme after race week.
+- Tasks carry a `group` (prep, run, gym, back, stretch) and runs carry a planned `km`. Tuesday is the heavy leg day in these weeks, so use `getStrengthSessionId` rather than assuming Wednesday.
+- `app/today-panel.tsx` replaces the intro during the block. `app/task-checklist.tsx` is the grouped tick list shared with the day view.
+- Task titles and details appear on public profiles, so keep them to the exercise itself.
+- `POST /api/health/history` accepts `replaceSplits: true`, which overwrites only the saved splits of runs already stored under the same ID.
+
 ## View-only public profiles
 
 - Public sharing is opt-in and disabled by default for every account.
