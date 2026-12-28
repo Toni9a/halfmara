@@ -199,7 +199,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
   return withDates(weekStart, [
     {
       label: km.mon ? "EASY RUN + UPPER BODY" : "UPPER BODY + CORE", focus: phaseName, runTitle: `${km.mon} KM EASY`,
-      note: REVIEW_NOTES[weekStart] ?? (km.mon ? "Easy run first or well apart from the gym. Finish with the light core work." : "No running today. Lift, then finish with the light core work."),
+      note: REVIEW_NOTES[weekStart] ?? (km.mon ? "Two sessions: easy run early, lift at least 6 hours later. Finish with the light core work." : "No running today. Lift, then finish with the light core work."),
       tasks: [
         ...(km.mon ? [run("mon-run", `${km.mon} KM EASY`, EASY, km.mon), stretch("mon-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL)] : []),
         lift("mon-push", "BARBELL BENCH PRESS", "4 × 6"),
@@ -227,8 +227,8 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
     {
       label: phase === "cut" ? "EASY RUN + LIGHT LEGS" : phase === "taper2" ? "EASY RUN + CALVES" : "EASY RUN + LEGS", focus: phaseName, runTitle: `${km.wed} KM EASY`,
       note: easeIn
-        ? "Keep the run slow enough to talk, then legs. Romanian deadlifts at 60 kg or less for now."
-        : "Keep the run slow enough to talk, then legs. Run first or leave a few hours between them.",
+        ? "Two sessions: easy run early, legs at least 6 hours later. Romanian deadlifts at 60 kg or less for now."
+        : "Two sessions: easy run early, legs at least 6 hours later. Eat in between.",
       tasks: [
         run("wed-run", `${km.wed} KM EASY`, EASY, km.wed),
         stretch("wed-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL),
@@ -237,7 +237,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
     },
     {
       label: km.thu ? "EASY RUN + LOADED BACK" : "UPPER BODY + LOADED BACK", focus: phaseName, runTitle: `${km.thu} KM EASY`,
-      note: km.thu ? "Short zone 2 run, then lighter upper body and the week's main lower back session." : "No running today. Lighter upper body, then the week's main lower back session.",
+      note: km.thu ? "Two sessions: short zone 2 run early, then lighter upper body and the main lower back work at least 6 hours later." : "No running today. Lighter upper body, then the week's main lower back session.",
       tasks: [
         ...(km.thu ? [run("thu-run", `${km.thu} KM EASY`, EASY, km.thu), stretch("thu-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL)] : []),
         lift("thu-push", "DUMBBELL INCLINE BENCH PRESS", "3 × 10"),
