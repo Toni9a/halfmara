@@ -7,8 +7,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const date = new Date();
-  const day = getWallpaperDayByKey(url.searchParams.get("day")) ?? getWallpaperDay(date);
+  const requested = new Date(`${url.searchParams.get("date")}T12:00:00Z`);
+  const date = Number.isNaN(requested.getTime()) ? new Date() : requested;
+  const day = getWallpaperDayByKey(url.searchParams.get("day"), date) ?? getWallpaperDay(date);
   const doneIds = new Set(
     (url.searchParams.get("done") ?? "")
       .split(",")

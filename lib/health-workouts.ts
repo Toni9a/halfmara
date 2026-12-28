@@ -29,6 +29,7 @@ export const plannedHealthSessions: PlannedHealthSession[] = [
   { key: "tue-run", label: "Tuesday · Quality run", day: 2, kind: "run", taskIds: ["tue-intervals"] },
   { key: "wed-run", label: "Wednesday · Easy run", day: 3, kind: "run", taskIds: ["wed-run"] },
   { key: "wed-strength", label: "Heavy Lower", day: 3, kind: "strength", taskIds: ["wed-goblet", "wed-rdl", "wed-split", "wed-calves", "wed-tibs"] },
+  { key: "thu-run", label: "Thursday · Easy run", day: 4, kind: "run", taskIds: ["thu-run"] },
   { key: "thu-strength", label: "Thursday · Upper B", day: 4, kind: "strength", taskIds: ["thu-push", "thu-pull", "thu-arms", "thu-core", "thu-mobility"] },
   { key: "fri-football", label: "Friday · Football", day: 5, kind: "football", taskIds: ["fri-football"] },
   { key: "fri-run", label: "Friday · Zone 2 Run", day: 5, kind: "run", taskIds: ["fri-run"] },

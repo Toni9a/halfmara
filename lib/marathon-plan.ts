@@ -6,28 +6,30 @@ import type { TaskGroup, TrainingDay, TrainingTask } from "@/lib/training-plan";
  * - The block starts on 28 Dec, so weeks 1 and 2 of the plan
  *   run from 28 Dec and 4 Jan and the 50 km week is dropped. From 11 Jan the
  *   plan is back on its original dates.
+ * - Extra easy running lifts the peak from 66 to 72 km. It goes on Thursdays;
+ *   threshold, marathon pace and long runs match the source.
  * - Lower back work is added on every day except Tuesday, which already has Romanian deadlifts.
  */
 export const MARATHON_RACE_DATE = "2027-04-25";
 
 type Phase = "base" | "build" | "spec" | "peak" | "cut" | "taper" | "taper2" | "race";
-type WeekSpec = { phase: Phase; km: number; longKm: number; tuneUp?: boolean };
+type WeekSpec = { phase: Phase; km: number; longKm: number; thuKm?: number; tuneUp?: boolean };
 
 const WEEKS: Record<string, WeekSpec> = {
   "2026-12-28": { phase: "base", km: 42, longKm: 16 },
   "2027-01-04": { phase: "base", km: 46, longKm: 18 },
   "2027-01-11": { phase: "cut", km: 40, longKm: 14 },
   "2027-01-18": { phase: "build", km: 52, longKm: 22 },
-  "2027-01-25": { phase: "build", km: 55, longKm: 24 },
-  "2027-02-01": { phase: "build", km: 58, longKm: 26 },
+  "2027-01-25": { phase: "build", km: 56, longKm: 24 },
+  "2027-02-01": { phase: "build", km: 62, longKm: 26, thuKm: 4 },
   "2027-02-08": { phase: "cut", km: 45, longKm: 16 },
-  "2027-02-15": { phase: "spec", km: 58, longKm: 26 },
-  "2027-02-22": { phase: "spec", km: 62, longKm: 28 },
-  "2027-03-01": { phase: "spec", km: 55, longKm: 21, tuneUp: true },
+  "2027-02-15": { phase: "spec", km: 62, longKm: 26, thuKm: 4 },
+  "2027-02-22": { phase: "spec", km: 66, longKm: 28, thuKm: 4 },
+  "2027-03-01": { phase: "spec", km: 60, longKm: 21, thuKm: 5, tuneUp: true },
   "2027-03-08": { phase: "cut", km: 48, longKm: 18 },
-  "2027-03-15": { phase: "peak", km: 64, longKm: 30 },
-  "2027-03-22": { phase: "peak", km: 66, longKm: 32 },
-  "2027-03-29": { phase: "peak", km: 65, longKm: 33 },
+  "2027-03-15": { phase: "peak", km: 70, longKm: 30, thuKm: 6 },
+  "2027-03-22": { phase: "peak", km: 72, longKm: 32, thuKm: 6 },
+  "2027-03-29": { phase: "peak", km: 70, longKm: 33, thuKm: 5 },
   "2027-04-05": { phase: "taper", km: 52, longKm: 24 },
   "2027-04-12": { phase: "taper2", km: 42, longKm: 18 },
   "2027-04-19": { phase: "race", km: 64.2, longKm: 42.2 },
@@ -48,6 +50,11 @@ const PHASE_NAMES: Record<Phase, string> = {
 const EASE_IN_WEEKS = new Set(["2026-12-28", "2027-01-04"]);
 /** Friday football stays an option until long runs pass 25 km. */
 const LAST_FOOTBALL_WEEK = "2027-01-25";
+/** Monday notes for the weeks where the volume gets reviewed. */
+const REVIEW_NOTES: Record<string, string> = {
+  "2027-02-08": "Volume check. If you ran the last three weeks in full and your back is fine, carry on towards 70–72 KM in March. If not, hold at 58–62 KM.",
+  "2027-03-08": "Peak check. If the 60s felt comfortable, the week of 22 March can go up to 80 KM with more zone 2. Otherwise 72 KM is the top.",
+};
 
 const QUALITY: Record<Exclude<Phase, "race">, string> = {
   base: "THRESHOLD 3 × 8 MIN",
@@ -59,7 +66,7 @@ const QUALITY: Record<Exclude<Phase, "race">, string> = {
   taper2: "MARATHON PACE 2 × 4 KM",
 };
 
-const EASY = "6:00–7:00 /KM · conversational, around 150 BPM";
+const EASY = "Zone 2 · stay under 150 BPM, slow down if it climbs · about 6:30–7:00 /KM";
 const DAY_NAMES = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 
 const run = (id: string, title: string, detail: string, km: number): TrainingTask =>
@@ -149,10 +156,11 @@ function backWork(day: "mon" | "wed" | "fri" | "sun", phase: Phase): TrainingTas
 
 /** Same split as the source plan: Mon/Tue/Wed/Fri share what the long run leaves. */
 function splitKm(spec: WeekSpec) {
-  const rest = spec.km - spec.longKm;
+  const thu = spec.thuKm ?? 0;
+  const rest = spec.km - spec.longKm - thu;
   const shares = spec.km >= 50 ? [0.14, 0.3, 0.3, 0.26] : [0, 0.36, 0.36, 0.28];
   const [mon, tue, wed, fri] = shares.map((share) => Math.round(rest * share));
-  return { mon, tue, wed: wed + rest - (mon + tue + wed + fri), fri };
+  return { mon, tue, wed: wed + rest - (mon + tue + wed + fri), thu, fri };
 }
 
 function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
@@ -185,9 +193,9 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
   return withDates(weekStart, [
     {
       label: km.mon ? "EASY RUN + UPPER BODY" : "UPPER BODY + BACK", focus: phaseName, runTitle: `${km.mon} KM EASY`,
-      note: km.mon ? "Easy run first or well apart from the gym. Finish with the back work." : "No running today. Lift, then give the back work the same attention as the bench.",
+      note: REVIEW_NOTES[weekStart] ?? (km.mon ? "Easy run first or well apart from the gym. Finish with the back work." : "No running today. Lift, then give the back work the same attention as the bench."),
       tasks: [
-        ...(km.mon ? [run("mon-run", `${km.mon} KM EASY`, EASY, km.mon)] : []),
+        ...(km.mon ? [run("mon-run", `${km.mon} KM EASY`, EASY, km.mon), stretch("mon-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL)] : []),
         lift("mon-push", "BARBELL BENCH PRESS", "4 × 6"),
         lift("mon-pull", "DUMBBELL INCLINE ROW", "4 × 8"),
         lift("mon-shoulders", "DUMBBELL SEATED SHOULDER PRESS", "3 × 8"),
@@ -195,7 +203,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
         lift("mon-backext", "BACK EXTENSION", dose.extension, "back"),
         ...backWork("mon", phase),
         lift("mon-core", "HANGING KNEE RAISE", phase === "cut" || phase.startsWith("taper") ? "2 × 10" : "3 × 12", "back"),
-        stretch("mon-stretch", "15 MIN STRETCH", STRETCH_DETAIL),
+        ...(km.mon ? [] : [stretch("mon-stretch", "15 MIN STRETCH", STRETCH_DETAIL)]),
       ],
     },
     {
@@ -207,8 +215,8 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
         prep("tue-warmup", "10 MIN WARM-UP", phase === "cut" || phase === "taper2" ? "Easy jog · leg swings · hip circles" : "Easy jog · leg swings · 2 calf holds · 1 wall sit"),
         ...(plyos ? [prep("tue-plyos", "PLYOMETRICS", plyos)] : []),
         run("tue-intervals", QUALITY[phase], `${km.tue} KM total · ${paceDetail}`, km.tue),
+        stretch("tue-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL),
         ...legs,
-        stretch("tue-stretch", "15 MIN STRETCH", STRETCH_DETAIL),
       ],
     },
     {
@@ -216,14 +224,15 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
       note: "Keep it slow enough to talk. Back work straight after, while you are warm.",
       tasks: [
         run("wed-run", `${km.wed} KM EASY`, EASY, km.wed),
+        stretch("wed-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL),
         ...backWork("wed", phase),
-        stretch("wed-stretch", "15 MIN STRETCH", STRETCH_DETAIL),
       ],
     },
     {
-      label: "UPPER BODY + LOADED BACK", focus: phaseName,
-      note: "No running today. Lighter upper body, then the week's main lower back session.",
+      label: km.thu ? "EASY RUN + LOADED BACK" : "UPPER BODY + LOADED BACK", focus: phaseName, runTitle: `${km.thu} KM EASY`,
+      note: km.thu ? "Short zone 2 run, then lighter upper body and the week's main lower back session." : "No running today. Lighter upper body, then the week's main lower back session.",
       tasks: [
+        ...(km.thu ? [run("thu-run", `${km.thu} KM EASY`, EASY, km.thu), stretch("thu-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL)] : []),
         lift("thu-push", "DUMBBELL INCLINE BENCH PRESS", "3 × 10"),
         lift("thu-pull", "CABLE LAT PULLDOWN", "3 × 10"),
         lift("thu-arms", "DUMBBELL LATERAL RAISE", "3 × 12"),
@@ -231,7 +240,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
         lift("thu-carry", "SUITCASE CARRY", dose.carry, "back"),
         lift("thu-core", "BAND PALLOF PRESS", phase === "cut" || phase.startsWith("taper") ? "2 × 12" : "3 × 12", "back"),
         ...(ISOMETRICS[phase] ? [prep("thu-iso", "ISOMETRICS", ISOMETRICS[phase])] : []),
-        stretch("thu-mobility", "20 MIN MOBILITY", "Hips, ankles and upper back"),
+        ...(km.thu ? [] : [stretch("thu-mobility", "20 MIN MOBILITY", "Hips, ankles and upper back")]),
       ],
     },
     {
@@ -240,8 +249,8 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
       tasks: [
         run("fri-run", `${km.fri} KM EASY + STRIDES`, `${EASY} · 4–6 × 20 sec strides`, km.fri),
         ...(weekStart <= LAST_FOOTBALL_WEEK ? [{ id: "fri-football", title: "FOOTBALL", detail: "Counts instead of the run", optional: true, category: "other", group: "run" } satisfies TrainingTask] : []),
+        stretch("fri-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL),
         ...backWork("fri", phase),
-        stretch("fri-stretch", "15 MIN STRETCH", STRETCH_DETAIL),
       ],
     },
     {
@@ -249,8 +258,8 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
       note: spec.tuneUp ? "Under 1:40 supports the 3:35 goal." : "Start slower than feels right. No gym today.",
       tasks: [
         run("sat-long", spec.tuneUp ? "HALF MARATHON TUNE-UP" : `${spec.longKm} KM LONG RUN`, longDetail, spec.longKm),
+        stretch("sat-mobility", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL),
         back("sat-backreset", "5 MIN BACK RESET", "Cat-cow · child's pose · knees to chest, slow and easy"),
-        stretch("sat-mobility", "15 MIN STRETCH", STRETCH_DETAIL),
       ],
     },
     {
@@ -270,11 +279,11 @@ function raceWeek(weekStart: string): TrainingDay[] {
   const focus = PHASE_NAMES.race;
   return withDates(weekStart, [
     { label: "REST + LIGHT CORE", focus, note: "Last strength touch of the block. Keep it easy.", tasks: [...backWork("mon", "race"), prep("mon-iso", "CALF HOLDS", "Bent-knee calf hold 2 × 30 s"), stretch("mon-stretch", "15 MIN STRETCH", STRETCH_DETAIL)] },
-    { label: "LAST MARATHON PACE", focus, runTitle: "8 KM WITH 3 KM AT PACE", note: "A reminder of race pace, nothing more.", tasks: [prep("tue-warmup", "10 MIN WARM-UP", "Easy jog · leg swings · hip circles"), run("tue-intervals", "8 KM WITH 3 KM AT PACE", "3 KM at 5:00–5:05 /KM inside an easy run", 8), stretch("tue-stretch", "15 MIN STRETCH", STRETCH_DETAIL)] },
-    { label: "EASY RUN", focus, runTitle: "6 KM EASY", note: "Short and relaxed.", tasks: [run("wed-run", "6 KM EASY", EASY, 6), stretch("wed-stretch", "15 MIN STRETCH", STRETCH_DETAIL)] },
+    { label: "LAST MARATHON PACE", focus, runTitle: "8 KM WITH 3 KM AT PACE", note: "A reminder of race pace, nothing more.", tasks: [prep("tue-warmup", "10 MIN WARM-UP", "Easy jog · leg swings · hip circles"), run("tue-intervals", "8 KM WITH 3 KM AT PACE", "3 KM at 5:00–5:05 /KM inside an easy run", 8), stretch("tue-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL)] },
+    { label: "EASY RUN", focus, runTitle: "6 KM EASY", note: "Short and relaxed.", tasks: [run("wed-run", "6 KM EASY", EASY, 6), stretch("wed-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL)] },
     { label: "REST + MOBILITY", focus, note: "Rest day.", tasks: [stretch("thu-mobility", "20 MIN MOBILITY", "Hips, ankles and upper back")] },
-    { label: "EASY + STRIDES", focus, runTitle: "5 KM + 4 STRIDES", note: "Loosen up and stop.", tasks: [run("fri-run", "5 KM + 4 STRIDES", EASY, 5), stretch("fri-stretch", "GENTLE STRETCH", "10 min")] },
-    { label: "SHAKEOUT", focus, runTitle: "3 KM SHAKEOUT", note: "Kit out, feet up, early night.", tasks: [run("sat-long", "3 KM SHAKEOUT", "Very easy", 3), back("sat-backreset", "5 MIN BACK RESET", "Cat-cow · child's pose · knees to chest, slow and easy")] },
+    { label: "EASY + STRIDES", focus, runTitle: "5 KM + 4 STRIDES", note: "Loosen up and stop.", tasks: [run("fri-run", "5 KM + 4 STRIDES", EASY, 5), stretch("fri-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL)] },
+    { label: "SHAKEOUT", focus, runTitle: "3 KM SHAKEOUT", note: "Kit out, feet up, early night.", tasks: [run("sat-long", "3 KM SHAKEOUT", "Very easy", 3), stretch("sat-mobility", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL), back("sat-backreset", "5 MIN BACK RESET", "Cat-cow · child's pose · knees to chest, slow and easy")] },
     { label: "LONDON MARATHON", focus: "RACE DAY", runTitle: "LONDON MARATHON", note: "3:35 is about 5:05 /KM. Hold back early.", tasks: [prep("sun-warmup", "RACE WARM-UP", "Walk · leg swings · a few easy strides"), run("sun-race", "LONDON MARATHON · 42.2 KM", "About 5:05 /KM", 42.2)] },
   ]);
 }
