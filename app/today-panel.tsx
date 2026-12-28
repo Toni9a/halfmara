@@ -3,7 +3,7 @@
 import type { AdditionalExercise } from "@/lib/exercise-library";
 import { getDaysToMarathon } from "@/lib/marathon-plan";
 import { groupTasks, isDayComplete, TASK_GROUP_LABELS, type TrainingDay, type TrainingTask } from "@/lib/training-plan";
-import TaskChecklist from "./task-checklist";
+import TaskChecklist, { type Workout } from "./task-checklist";
 
 const BACK_FEEL = [
   { value: "good", label: "FINE", advice: "Go as planned. Stop the fast work if that changes." },
@@ -26,7 +26,7 @@ export default function TodayPanel({
   weights,
   weightHistory,
   onLog,
-  onLogWeights,
+  workout,
 }: {
   day: TrainingDay;
   week: TrainingDay[];
@@ -42,12 +42,13 @@ export default function TodayPanel({
   weights: Record<string, string>;
   weightHistory: Array<{ weekStart: string; weights: Record<string, string> }>;
   onLog: (task: TrainingTask, key: string, value: string) => void;
-  onLogWeights: () => void;
+  workout?: Workout;
 }) {
   const run = day.tasks.find((task) => task.category === "run");
   const ids = [...day.tasks.map((task) => task.id), ...extras.map((exercise) => exercise.id)];
   const done = ids.filter((id) => completed[id]).length;
-  const groups = groupTasks(day.tasks);
+  const groups = groupTasks(day.tasks).filter(({ tasks }) =>
+    tasks.some((task) => task.id === workout?.hostId || !workout?.taskIds.includes(task.id)));
   // On days that start with something else, offer a way straight to the lifts.
   const jumps = [...groups].sort((a, b) => Number(b.group === "gym") - Number(a.group === "gym"));
   const showJumps = groups.findIndex(({ group }) => group === "gym") > 0;
@@ -129,7 +130,7 @@ export default function TodayPanel({
           weights={weights}
           weightHistory={weightHistory}
           onLog={onLog}
-          onLogWeights={onLogWeights}
+          workout={workout}
         />
       </div>
     </section>

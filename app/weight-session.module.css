@@ -13,6 +13,30 @@
   border-top: 0;
 }
 
+.dashboard.workoutOnly { padding: 0; border-top: 0; }
+.workoutOnly .exercisePanel { padding-top: 0; }
+.workoutOnly .exerciseList { border-top: 0; }
+.workoutOnly .exerciseRow { grid-template-columns: minmax(0, 1fr) 40px 48px; padding: 6px 0; }
+.workoutOnly .exerciseToggle { padding-block: 8px 4px; }
+.workoutOnly .prescription { display: none; }
+.workoutOnly .exerciseStats { display: flex; grid-column: 1; grid-row: 2; flex-wrap: wrap; align-items: center; gap: 0 14px; padding-left: 46px; }
+.workoutOnly .infoButton, .workoutOnly .infoSpacer { grid-column: 2; grid-row: 1 / 3; }
+.workoutOnly .tickButton { grid-column: 3; grid-row: 1 / 3; }
+.workoutOnly .setSummary, .workoutOnly .maxButton { min-height: 32px; padding: 0; }
+.workoutOnly .exerciseName { font-size: 18px; letter-spacing: -.02em; }
+.workoutOnly .exerciseIndex { font-size: 12px; }
+.workoutOnly .setSummary span,
+.workoutOnly .setSummary small,
+.workoutOnly .lastWeekLoad,
+.workoutOnly .maxButton,
+.workoutOnly .setLoggerHeading > span,
+.workoutOnly .setGrid > div > span,
+.workoutOnly .setGrid label small { font-size: 11px; letter-spacing: 0; }
+.workoutOnly .setGrid input { width: 56px; min-height: 40px; font-size: 22px; }
+.workoutOnly .setGrid button { min-width: 60px; min-height: 44px; font-size: 12px; }
+.workoutOnly .infoButton { width: 30px; height: 30px; }
+.tickButton { display: grid; width: 48px; min-height: 48px; place-items: center; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+
 .compact .header {
   margin-bottom: 30px;
 }
@@ -1122,6 +1146,11 @@
     padding: 0 28px 10px 34px;
   }
 
+  .workoutOnly .exerciseRow { grid-template-columns: minmax(0, 1fr) 34px 44px; }
+  .workoutOnly .exerciseStats { padding-left: 38px; }
+  .workoutOnly .exerciseName { font-size: 16px; }
+  .workoutOnly .exerciseControls { padding: 0 0 14px; }
+  .workoutOnly .tickButton { width: 44px; }
   .setGrid { grid-template-columns: 1fr; }
   .setGrid > div { grid-template-columns: 1fr 1fr auto; }
   .setGrid .setReps { grid-column: auto; order: 0; margin-top: 0; }

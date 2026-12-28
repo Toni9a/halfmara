@@ -90,11 +90,7 @@ button { color: inherit; }
 .task-group-head { display: flex; align-items: baseline; justify-content: space-between; padding: 18px 14px 10px; }
 .task-group-head h3 { margin: 0; font-size: 14px; font-weight: 900; letter-spacing: .04em; }
 .task-group { scroll-margin-top: 74px; }
-#log-weights { scroll-margin-top: 90px; }
-.log-weights { min-height: 44px; margin-left: auto; margin-right: 18px; padding: 0 14px; border: 1.5px solid var(--ink); background: none; color: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
-.log-weights:hover { background: var(--ink); color: var(--paper); }
 .today-jumps { display: none; }
-.task-group-head:has(.log-weights) { align-items: center; }
 .task-group-head span { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .app-shell button:focus-visible { outline: 3px solid #1d60b8; outline-offset: 2px; }
 
@@ -1073,7 +1069,6 @@ footer { display: flex; justify-content: space-between; padding: 34px 0 55px; fo
   .back-check button { min-height: 44px; padding: 0 11px; font-size: 11px; }
   .back-check .back-check-advice { font-size: 14px; }
   .task-group { scroll-margin-top: 62px; }
-  #log-weights { scroll-margin-top: 78px; }
   .task-group + .task-group { margin-top: 22px; }
   .task-group-head { padding: 10px 5px 4px; }
   .site-header { height: 62px; padding: 0 5vw; }

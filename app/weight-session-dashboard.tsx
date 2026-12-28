@@ -116,6 +116,9 @@ export type WeightSessionDashboardProps = {
   onAdditionalExercisesChange?: (exercises: AdditionalExercises) => void;
   className?: string;
   compact?: boolean;
+  /** Just the exercises, for use inside a day's checklist. */
+  workoutOnly?: boolean;
+  allowAdding?: boolean;
 };
 
 export type WeightHistoryEntry = {
@@ -306,6 +309,8 @@ export default function WeightSessionDashboard({
   onAdditionalExercisesChange,
   className,
   compact = false,
+  workoutOnly = false,
+  allowAdding = true,
 }: WeightSessionDashboardProps) {
   const firstSessionId = sessions[0]?.id ?? "";
   const [internalCompleted, setInternalCompleted] =
@@ -322,7 +327,7 @@ export default function WeightSessionDashboard({
   const [guideReps, setGuideReps] = useState("");
   const [internalPrescriptions, setInternalPrescriptions] = useState<Record<string, string>>({});
   const prescriptions = controlledPrescriptions ?? internalPrescriptions;
-  const [expandedExerciseId, setExpandedExerciseId] = useState<string | null>(null);
+  const [expandedExerciseId, setExpandedExerciseId] = useState<string | null | undefined>(undefined);
   const [completedSets, setCompletedSets] = useState<Record<string, boolean>>({});
   const [restTimer, setRestTimer] = useState<RestTimer | null>(null);
   const [timerNow, setTimerNow] = useState(() => Date.now());
@@ -428,8 +433,16 @@ export default function WeightSessionDashboard({
   const rootClassName = [
     styles.dashboard,
     compact ? styles.compact : "",
+    workoutOnly ? styles.workoutOnly : "",
     className,
   ].filter(Boolean).join(" ");
+
+  // Until an exercise is opened or closed by hand, the workout follows along: the one being rested, then the next one to do.
+  const openExerciseId = expandedExerciseId !== undefined || !workoutOnly
+    ? expandedExerciseId ?? null
+    : restTimer && restSeconds > 0
+      ? restTimer.exerciseId
+      : activeSession.exercises.find((exercise) => !completed[exercise.id])?.id ?? null;
 
   function selectSession(sessionId: string) {
     if (controlledSessionId === undefined) setInternalSessionId(sessionId);
@@ -555,6 +568,11 @@ export default function WeightSessionDashboard({
     setExpandedExerciseId(null);
   }
 
+  /** A ticked exercise counts as all sets done, including after a reload. */
+  function isSetDone(exerciseId: string, setNumber: number) {
+    return completedSets[`${exerciseId}:${setNumber}`] ?? Boolean(completed[exerciseId]);
+  }
+
   function completeSet(
     exerciseId: string,
     setNumber: number,
@@ -564,8 +582,13 @@ export default function WeightSessionDashboard({
   ) {
     if (!weights[setKey]) return;
     const completionKey = `${exerciseId}:${setNumber}`;
-    const isDone = Boolean(completedSets[completionKey]);
-    const nextCompletedSets = { ...completedSets, [completionKey]: !isDone };
+    const isDone = isSetDone(exerciseId, setNumber);
+    const nextCompletedSets = {
+      ...Object.fromEntries(Array.from({ length: setCount }, (_, index) =>
+        [`${exerciseId}:${index + 1}`, isSetDone(exerciseId, index + 1)])),
+      ...completedSets,
+      [completionKey]: !isDone,
+    };
     setCompletedSets(nextCompletedSets);
     const allSetsDone = Array.from({ length: setCount }, (_, index) =>
       Boolean(nextCompletedSets[`${exerciseId}:${index + 1}`]),
@@ -592,10 +615,11 @@ export default function WeightSessionDashboard({
   return (
     <section
       className={rootClassName}
-      aria-labelledby="weight-session-heading"
+      aria-labelledby={workoutOnly ? undefined : "weight-session-heading"}
+      aria-label={workoutOnly ? `${activeSession.title} workout` : undefined}
       style={{ "--plate-progress": `${progress}%` } as CSSProperties}
     >
-      <header className={styles.header}>
+      {workoutOnly ? null : <><header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>STRENGTH SESSIONS</p>
           <h2 id="weight-session-heading">LOAD THE PLATE.</h2>
@@ -619,10 +643,10 @@ export default function WeightSessionDashboard({
             {session.title}
           </button>
         ))}
-      </div>
+      </div></>}
 
-      <div className={styles.sessionLayout}>
-        <div className={`${styles.plateStage} ${isComplete ? styles.complete : ""}`}>
+      <div className={workoutOnly ? undefined : styles.sessionLayout}>
+        {workoutOnly ? null : <div className={`${styles.plateStage} ${isComplete ? styles.complete : ""}`}>
           <div className={styles.sparkles} aria-hidden="true">
             <i />
             <i />
@@ -647,10 +671,10 @@ export default function WeightSessionDashboard({
               />
             </div>
           </div>
-        </div>
+        </div>}
 
-        <div className={styles.exercisePanel} id="log-weights">
-          <div className={styles.exerciseHeading}>
+        <div className={styles.exercisePanel}>
+          {workoutOnly ? null : <><div className={styles.exerciseHeading}>
             <div>
               <p>{activeSession.day} / {activeSession.focus}</p>
               <h3>{activeSession.title}</h3>
@@ -659,7 +683,7 @@ export default function WeightSessionDashboard({
           </div>
           <div className={styles.progressTrack} aria-hidden="true">
             <i style={{ width: `${progress}%` }} />
-          </div>
+          </div></>}
           <div className={styles.exerciseList}>
             {activeSession.exercises.map((exercise, index) => {
               const done = Boolean(completed[exercise.id]);
@@ -677,7 +701,7 @@ export default function WeightSessionDashboard({
                 : exercise.id;
               const metric = exercise.metric ?? "kg";
               const unit = metric === "reps" ? "REPS" : "KG";
-              const isExpanded = expandedExerciseId === exercise.id;
+              const isExpanded = openExerciseId === exercise.id;
               const setCount = getSetCount(exercise.prescription);
               const currentLoad = getLoggedLoad(weights, weightKey);
               const points = selectedExerciseId ? getExerciseHistory(allHistory, selectedExerciseId, metric) : [];
@@ -685,6 +709,7 @@ export default function WeightSessionDashboard({
               const previousMax = priorPoints.length ? Math.max(...priorPoints.map((point) => point.value)) : undefined;
               const max = points.length ? Math.max(...points.map((point) => point.value)) : undefined;
               const lastWeekLoad = priorPoints.find((point) => point.weekStart === lastWeekStart)?.value;
+              const shownLast = workoutOnly ? priorPoints.at(-1)?.value : lastWeekLoad;
               const reps = exercise.prescription?.match(/[×x]\s*(\d+(?:[–-]\d+)?|AMRAP)/i)?.[1];
               const targetReps = metric === "kg" ? getTargetReps(exercise.prescription) : undefined;
               const deloadTarget = metric === "kg" && deloadPercent && previousMax
@@ -698,8 +723,9 @@ export default function WeightSessionDashboard({
                   <button
                     className={styles.exerciseToggle}
                     type="button"
-                    aria-pressed={done}
-                    onClick={() => toggleExercise(exercise.id)}
+                    aria-pressed={workoutOnly ? undefined : done}
+                    aria-expanded={workoutOnly ? isExpanded : undefined}
+                    onClick={() => workoutOnly ? setExpandedExerciseId(isExpanded ? null : exercise.id) : toggleExercise(exercise.id)}
                   >
                     <span className={styles.exerciseIndex}>
                       {done ? "✓" : String(index + 1).padStart(2, "0")}
@@ -716,13 +742,15 @@ export default function WeightSessionDashboard({
                       onClick={() => setExpandedExerciseId(isExpanded ? null : exercise.id)}
                       aria-label={`Log sets for ${exercise.name}`}
                     >
+                      {workoutOnly ? <span>{exercise.prescription ?? `${setCount} SETS`}</span> : <>
                       <strong>{currentLoad ?? "—"}</strong>
                       <span>{currentLoad !== undefined ? unit : `${setCount} SET${setCount === 1 ? "" : "S"}`}</span>
                       {reps ? <small>{reps === "AMRAP" ? "AMRAP" : `${reps} REPS`}</small> : null}
+                      </>}
                     </button>
                     {selectedExerciseId ? (
                       <>
-                        <span className={styles.lastWeekLoad}>LAST WEEK {lastWeekLoad !== undefined ? `${lastWeekLoad} ${unit}` : "—"}</span>
+                        <span className={styles.lastWeekLoad}>{workoutOnly ? "LAST" : "LAST WEEK"} {shownLast !== undefined ? `${shownLast} ${unit}` : "—"}</span>
                         <button className={styles.maxButton} type="button" aria-label={`Show history for ${exercise.name}`} onClick={() => setHistoryExercise({ name: exercise.name, unit, points })}>
                           MAX {max !== undefined ? `${max} ${unit}` : "—"} ↗
                         </button>
@@ -741,7 +769,17 @@ export default function WeightSessionDashboard({
                   ) : (
                     <span className={styles.infoSpacer} aria-hidden="true" />
                   )}
-                  <button
+                  {workoutOnly ? (
+                    <button
+                      className={styles.tickButton}
+                      type="button"
+                      aria-pressed={done}
+                      aria-label={`Mark ${exercise.name} done`}
+                      onClick={() => toggleExercise(exercise.id)}
+                    >
+                      <span className="check">{done ? "✓" : ""}</span>
+                    </button>
+                  ) : <button
                     className={styles.moreButton}
                     type="button"
                     aria-expanded={isExpanded}
@@ -749,7 +787,7 @@ export default function WeightSessionDashboard({
                     onClick={() => setExpandedExerciseId(isExpanded ? null : exercise.id)}
                   >
                     {isExpanded ? "×" : "···"}
-                  </button>
+                  </button>}
                   {isExpanded ? (
                     <div className={styles.exerciseControls}>
                       <div className={styles.setLogger}>
@@ -763,8 +801,7 @@ export default function WeightSessionDashboard({
                           {Array.from({ length: setCount }, (_, setIndex) => {
                             const setNumber = setIndex + 1;
                             const setKey = getSetWeightKey(weightKey, setNumber);
-                            const completionKey = `${exercise.id}:${setNumber}`;
-                            const setDone = Boolean(completedSets[completionKey]);
+                            const setDone = isSetDone(exercise.id, setNumber);
                             return (
                               <div className={setDone ? styles.setDone : ""} key={setKey}>
                                 <span>SET {setNumber}</span>
@@ -837,11 +874,11 @@ export default function WeightSessionDashboard({
               );
             })}
           </div>
-          <button className={styles.addExerciseButton} type="button" onClick={openAddExercise}>
+          {allowAdding ? <button className={styles.addExerciseButton} type="button" onClick={openAddExercise}>
             + ADD EXERCISE
-          </button>
+          </button> : null}
           <p className={styles.hint}>
-            Open a movement to log every set. Marking a set done fills in the planned reps if you left them blank, and starts a 90-second rest timer.
+            {workoutOnly ? "Tap an exercise to log its sets." : "Open a movement to log every set."} Marking a set done fills in the planned reps if you left them blank, and starts a 90-second rest timer.
           </p>
         </div>
       </div>

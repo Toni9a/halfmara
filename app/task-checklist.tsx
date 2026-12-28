@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   type AdditionalExercise,
   EXERCISE_LIBRARY,
@@ -12,6 +12,9 @@ import { getLastDrillEntry } from "@/lib/drill-log";
 import { groupTasks, TASK_GROUP_LABELS, type TrainingTask } from "@/lib/training-plan";
 import DrillLogger from "./drill-logger";
 
+/** A day's lifts, logged in place of their plain checklist rows. */
+export type Workout = { hostId: string; taskIds: string[]; done: number; total: number; content: ReactNode };
+
 export default function TaskChecklist({
   tasks,
   extras,
@@ -22,7 +25,7 @@ export default function TaskChecklist({
   weights,
   weightHistory,
   onLog,
-  onLogWeights,
+  workout,
 }: {
   tasks: TrainingTask[];
   extras: AdditionalExercise[];
@@ -33,25 +36,37 @@ export default function TaskChecklist({
   weights: Record<string, string>;
   weightHistory: Array<{ weekStart: string; weights: Record<string, string> }>;
   onLog: (task: TrainingTask, key: string, value: string) => void;
-  onLogWeights?: () => void;
+  workout?: Workout;
 }) {
   const [openLog, setOpenLog] = useState<string | null>(null);
-  const groups = groupTasks(tasks);
-  const indexById = new Map(tasks.map((task, index) => [task.id, index]));
+  const inWorkout = new Set(workout?.taskIds);
+  const groups = groupTasks(tasks)
+    .map(({ group, tasks: all }) => ({
+      group,
+      id: all[0].id,
+      hosts: all.some((task) => task.id === workout?.hostId),
+      tasks: all.filter((task) => !inWorkout.has(task.id)),
+    }))
+    .filter((item) => item.hosts || item.tasks.length > 0);
+  const indexById = new Map(
+    workout
+      ? groups.flatMap((item) => item.tasks.map((task, index) => [task.id, index + (item.hosts ? workout.total : 0)] as const))
+      : tasks.map((task, index) => [task.id, index] as const),
+  );
 
   return (
     <>
-      {groups.map(({ group, tasks: groupItems }) => (
-        <div className="task-group" id={group ? `today-${groupItems[0].id}` : undefined} key={groupItems[0].id} role={group ? "group" : undefined} aria-label={group ? TASK_GROUP_LABELS[group] : undefined}>
+      {groups.map(({ group, id, hosts, tasks: groupItems }) => (
+        <div className="task-group" id={group ? `today-${id}` : undefined} key={id} role={group ? "group" : undefined} aria-label={group ? TASK_GROUP_LABELS[group] : undefined}>
           {group ? (
             <div className="task-group-head">
               <h3>{TASK_GROUP_LABELS[group]}</h3>
-              {group === "gym" && onLogWeights ? (
-                <button className="log-weights" type="button" onClick={onLogWeights}>LOG WEIGHTS ↓</button>
-              ) : null}
-              <span>{groupItems.filter((task) => completed[task.id]).length}/{groupItems.length}</span>
+              <span>
+                {groupItems.filter((task) => completed[task.id]).length + (hosts && workout ? workout.done : 0)}/{groupItems.length + (hosts && workout ? workout.total : 0)}
+              </span>
             </div>
           ) : null}
+          {hosts ? workout?.content : null}
           {groupItems.map((task) => {
             const selected = task.exerciseId ? undefined : getSelectedExercise(task.id, exerciseSelections);
             const canSwap = selected && getNextExerciseId(task.id, exerciseSelections) !== getSelectedExerciseId(task.id, exerciseSelections);
@@ -104,7 +119,7 @@ export default function TaskChecklist({
           })}
         </div>
       ))}
-      {extras.map((exercise, index) => {
+      {(workout ? [] : extras).map((exercise, index) => {
         const guide = EXERCISE_LIBRARY[exercise.exerciseId];
         if (!guide) return null;
         return (

@@ -11,6 +11,7 @@ import ShoeCustomizer, {
 import WeightSessionDashboard, {
   type StrengthSession,
   type WeightHistoryEntry,
+  type WeightSessionDashboardProps,
 } from "./weight-session-dashboard";
 import HealthSyncPanel from "./health-sync-panel";
 import RoutineAssistant from "./routine-assistant";
@@ -28,7 +29,7 @@ import {
   type RoutineProposal,
 } from "@/lib/routine-ai";
 import TodayPanel from "./today-panel";
-import TaskChecklist from "./task-checklist";
+import TaskChecklist, { type Workout } from "./task-checklist";
 import { getDrillSetKeys } from "@/lib/drill-log";
 import { getMarathonWeekInfo } from "@/lib/marathon-plan";
 import {
@@ -386,6 +387,69 @@ export default function Planner({ user }: { user: AuthUser }) {
       }];
     });
   })();
+  const workoutProps = {
+    completed,
+    weights,
+    exerciseSelections,
+    additionalExercises,
+    weightHistory,
+    prescriptions: routineOverrides.prescriptions,
+    onPrescriptionChange: (taskId, prescription) => {
+      setRoutineOverrides((current) => ({
+        ...current,
+        prescriptions: { ...current.prescriptions, [taskId]: prescription },
+      }));
+      setUpdatedAt(Date.now());
+    },
+    deloadPercent: taperWeek ? 0.6 : undefined,
+    onExerciseChange: (exerciseId, isComplete) => {
+      setCompleted((current) => ({
+        ...current,
+        [exerciseId]: isComplete,
+      }));
+      setUpdatedAt(Date.now());
+    },
+    onWeightChange: (weightKey, weight) => {
+      setWeights((current) => ({ ...current, [weightKey]: weight }));
+      setUpdatedAt(Date.now());
+    },
+    onExerciseSelectionChange: (taskId, exerciseId) => {
+      setExerciseSelections((current) => ({
+        ...current,
+        [taskId]: exerciseId,
+      }));
+      setUpdatedAt(Date.now());
+    },
+    onAdditionalExercisesChange: (exercises) => {
+      setAdditionalExercises(exercises);
+      setUpdatedAt(Date.now());
+    },
+  } satisfies WeightSessionDashboardProps;
+  const workoutFor = (day: Day): Workout | undefined => {
+    const session = strengthSessions?.find((item) => item.day === day.short);
+    if (!marathonWeek || !session) return undefined;
+    const inSession = new Set(session.exercises.map((exercise) => exercise.id));
+    const lifts = day.tasks.filter((task) => inSession.has(task.id));
+    const host = lifts.find((task) => task.group === "gym") ?? lifts[0];
+    if (!host) return undefined;
+    const taskIds = lifts.map((task) => task.id);
+    const ids = [...taskIds, ...extrasFor(day).map((exercise) => exercise.id)];
+    return {
+      hostId: host.id,
+      taskIds,
+      done: ids.filter((id) => completed[id]).length,
+      total: ids.length,
+      content: (
+        <WeightSessionDashboard
+          key={session.id}
+          workoutOnly
+          allowAdding={Boolean(getStrengthSessionId(weekKey, day.day))}
+          sessions={[{ ...session, exercises: session.exercises.filter((exercise) => taskIds.includes(exercise.id)) }]}
+          {...workoutProps}
+        />
+      ),
+    };
+  };
   const active = effectiveWeek.find((day) => day.day === activeDay) ?? null;
   const finishedCount = allTasks.filter((task) => completed[task.id]).length;
   const finishedRuns = runSessions.filter((session) =>
@@ -492,7 +556,7 @@ export default function Planner({ user }: { user: AuthUser }) {
               weights={weights}
               weightHistory={weightHistory}
               onLog={logDrill}
-              onLogWeights={() => document.getElementById("log-weights")?.scrollIntoView({ block: "start" })}
+              workout={workoutFor(today)}
               onOpenDay={(day) => {
                 setActiveDay(day);
                 window.scrollTo({ top: 0, behavior: "smooth" });
@@ -622,42 +686,7 @@ export default function Planner({ user }: { user: AuthUser }) {
                 compact
                 sessions={strengthSessions}
                 defaultSessionId={today && getStrengthSessionId(weekKey, today.day)}
-                completed={completed}
-                weights={weights}
-                exerciseSelections={exerciseSelections}
-                additionalExercises={additionalExercises}
-                weightHistory={weightHistory}
-                prescriptions={routineOverrides.prescriptions}
-                onPrescriptionChange={(taskId, prescription) => {
-                  setRoutineOverrides((current) => ({
-                    ...current,
-                    prescriptions: { ...current.prescriptions, [taskId]: prescription },
-                  }));
-                  setUpdatedAt(Date.now());
-                }}
-                deloadPercent={taperWeek ? 0.6 : undefined}
-                onExerciseChange={(exerciseId, isComplete) => {
-                  setCompleted((current) => ({
-                    ...current,
-                    [exerciseId]: isComplete,
-                  }));
-                  setUpdatedAt(Date.now());
-                }}
-                onWeightChange={(weightKey, weight) => {
-                  setWeights((current) => ({ ...current, [weightKey]: weight }));
-                  setUpdatedAt(Date.now());
-                }}
-                onExerciseSelectionChange={(taskId, exerciseId) => {
-                  setExerciseSelections((current) => ({
-                    ...current,
-                    [taskId]: exerciseId,
-                  }));
-                  setUpdatedAt(Date.now());
-                }}
-                onAdditionalExercisesChange={(exercises) => {
-                  setAdditionalExercises(exercises);
-                  setUpdatedAt(Date.now());
-                }}
+                {...workoutProps}
               />
             </div>
           </section>
@@ -733,6 +762,7 @@ export default function Planner({ user }: { user: AuthUser }) {
           weights={weights}
           weightHistory={weightHistory}
           onLog={logDrill}
+          workout={workoutFor(active)}
           onNote={(value) => {
             setNotes((current) => ({ ...current, [active.day]: value }));
             setUpdatedAt(Date.now());
@@ -761,6 +791,7 @@ function DayDetail({
   weights,
   weightHistory,
   onLog,
+  workout,
   onNote,
   onNavigate,
 }: {
@@ -775,6 +806,7 @@ function DayDetail({
   weights: Record<string, string>;
   weightHistory: WeightHistoryEntry[];
   onLog: (task: Task, key: string, value: string) => void;
+  workout?: Workout;
   onNote: (value: string) => void;
   onNavigate: (direction: number) => void;
 }) {
@@ -820,6 +852,7 @@ function DayDetail({
           weights={weights}
           weightHistory={weightHistory}
           onLog={onLog}
+          workout={workout}
         />
       </div>
 
