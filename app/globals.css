@@ -76,6 +76,7 @@ button { color: inherit; }
 .today-week span, .today-week small { font-size: 11px; font-weight: 800; }
 .today-week small { color: #66635c; }
 .today-week strong { font-size: clamp(20px, 2.4vw, 30px); line-height: 1; letter-spacing: -.04em; }
+.today-week strong i { font-size: 11px; font-style: normal; letter-spacing: 0; }
 .today-week .is-today { background: var(--ink); color: var(--paper); }
 .today-week .is-today:hover { background: #333; }
 .today-week .is-today small { color: inherit; }
@@ -1063,7 +1064,8 @@ footer { display: flex; justify-content: space-between; padding: 34px 0 55px; fo
   .today-week { margin-top: 14px; border-top: 1px solid; }
   .today-week button { gap: 3px; min-height: 52px; padding: 6px 0; }
   .today-week strong { font-size: 17px; }
-  .today-week small { display: none; }
+  .today-week strong i { display: none; }
+  .today-week small { font-size: 10px; }
   .back-check { gap: 10px 12px; width: 100%; margin: 10px 0; }
   .back-check > p { font-size: 11px; line-height: 1.2; letter-spacing: 0; }
   .back-check button { min-height: 44px; padding: 0 11px; font-size: 11px; }

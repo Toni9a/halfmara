@@ -75,6 +75,8 @@ export default function TodayPanel({
       <nav className="today-week" aria-label="Days this week">
         {week.map((item) => {
           const complete = isDayComplete(item, completed);
+          const lifts = item.tasks.some((task) => task.group === "gym");
+          const kind = !lifts ? "" : /LEG|CALVES/.test(item.label) ? "LEGS" : /STABILITY/.test(item.label) ? "GYM" : "UPPER";
           const km = item.tasks.find((task) => task.category === "run")?.km;
           return (
             <button
@@ -86,8 +88,8 @@ export default function TodayPanel({
               aria-current={item.day === day.day ? "date" : undefined}
             >
               <span>{item.short}</span>
-              <strong>{complete ? "✓" : km ?? "–"}</strong>
-              <small>{km ? "KM" : "GYM"}</small>
+              <strong>{complete ? "✓" : km ?? "–"}{!complete && km ? <i> KM</i> : null}</strong>
+              <small>{kind || (km ? "RUN" : "")}</small>
             </button>
           );
         })}
