@@ -34,7 +34,8 @@ export async function POST(request: Request) {
     return invalid();
   }
   if (!input || typeof input !== "object") return invalid();
-  const { days, workouts } = input as Record<string, unknown>;
+  const { days, workouts, replaceSplits = false } = input as Record<string, unknown>;
+  if (typeof replaceSplits !== "boolean") return invalid();
   if (!Array.isArray(days) || days.length > 1_000 ||
     !Array.isArray(workouts) || workouts.length > 500 || days.length + workouts.length === 0) {
     return invalid();
@@ -82,7 +83,11 @@ export async function POST(request: Request) {
   )) : [];
 
   const byClientId = new Map(existing.filter((row) => row.clientId).map((row) => [row.clientId, row]));
-  const archivedWorkouts = workoutRows.filter((workout) => byClientId.has(workout.id) || !existing.some((row) =>
+  // With replaceSplits, only runs already saved under the same ID are touched, and only their splits change.
+  const candidates = replaceSplits
+    ? workoutRows.filter((workout) => byClientId.has(workout.id) && workout.splits?.length)
+    : workoutRows;
+  const archivedWorkouts = candidates.filter((workout) => byClientId.has(workout.id) || !existing.some((row) =>
       workoutKind(row.type) === workoutKind(workout.workoutType) &&
       Math.abs(row.startedAt.getTime() - Date.parse(workout.startDate)) <= 120_000 &&
       Math.abs(row.duration - (workout.movingSeconds ?? workout.durationSeconds)) <= 300 &&
@@ -123,7 +128,9 @@ export async function POST(request: Request) {
       return sql`${column} is null and excluded.${sql.identifier(column.name)} is not null`;
     }), sql` or `)}) or ${healthDaily.extra} is distinct from ${extra}`,
   }).returning({ date: healthDaily.localDate }) : null;
-  const mergedPayload = sql`excluded.raw_payload || ${healthWorkouts.rawPayload}`;
+  const mergedPayload = replaceSplits
+    ? sql`${healthWorkouts.rawPayload} || jsonb_build_object('splits', excluded.raw_payload->'splits')`
+    : sql`excluded.raw_payload || ${healthWorkouts.rawPayload}`;
   const writeWorkouts = archivedWorkouts.length > 0 ? db.insert(healthWorkouts)
     .values(archivedWorkouts)
     .onConflictDoUpdate({
