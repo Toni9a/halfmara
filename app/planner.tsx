@@ -492,6 +492,7 @@ export default function Planner({ user }: { user: AuthUser }) {
               weights={weights}
               weightHistory={weightHistory}
               onLog={logDrill}
+              onLogWeights={() => document.getElementById("log-weights")?.scrollIntoView({ block: "start" })}
               onOpenDay={(day) => {
                 setActiveDay(day);
                 window.scrollTo({ top: 0, behavior: "smooth" });

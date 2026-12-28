@@ -22,6 +22,7 @@ export default function TaskChecklist({
   weights,
   weightHistory,
   onLog,
+  onLogWeights,
 }: {
   tasks: TrainingTask[];
   extras: AdditionalExercise[];
@@ -32,6 +33,7 @@ export default function TaskChecklist({
   weights: Record<string, string>;
   weightHistory: Array<{ weekStart: string; weights: Record<string, string> }>;
   onLog: (task: TrainingTask, key: string, value: string) => void;
+  onLogWeights?: () => void;
 }) {
   const [openLog, setOpenLog] = useState<string | null>(null);
   const groups = groupTasks(tasks);
@@ -40,10 +42,13 @@ export default function TaskChecklist({
   return (
     <>
       {groups.map(({ group, tasks: groupItems }) => (
-        <div className="task-group" key={groupItems[0].id} role={group ? "group" : undefined} aria-label={group ? TASK_GROUP_LABELS[group] : undefined}>
+        <div className="task-group" id={group ? `today-${groupItems[0].id}` : undefined} key={groupItems[0].id} role={group ? "group" : undefined} aria-label={group ? TASK_GROUP_LABELS[group] : undefined}>
           {group ? (
             <div className="task-group-head">
               <h3>{TASK_GROUP_LABELS[group]}</h3>
+              {group === "gym" && onLogWeights ? (
+                <button className="log-weights" type="button" onClick={onLogWeights}>LOG WEIGHTS ↓</button>
+              ) : null}
               <span>{groupItems.filter((task) => completed[task.id]).length}/{groupItems.length}</span>
             </div>
           ) : null}

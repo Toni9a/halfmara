@@ -649,7 +649,7 @@ export default function WeightSessionDashboard({
           </div>
         </div>
 
-        <div className={styles.exercisePanel}>
+        <div className={styles.exercisePanel} id="log-weights">
           <div className={styles.exerciseHeading}>
             <div>
               <p>{activeSession.day} / {activeSession.focus}</p>

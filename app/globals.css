@@ -89,6 +89,12 @@ button { color: inherit; }
 .task-group + .task-group { margin-top: 38px; border-top: 2px solid; }
 .task-group-head { display: flex; align-items: baseline; justify-content: space-between; padding: 18px 14px 10px; }
 .task-group-head h3 { margin: 0; font-size: 14px; font-weight: 900; letter-spacing: .04em; }
+.task-group { scroll-margin-top: 74px; }
+#log-weights { scroll-margin-top: 90px; }
+.log-weights { min-height: 44px; margin-left: auto; margin-right: 18px; padding: 0 14px; border: 1.5px solid var(--ink); background: none; color: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+.log-weights:hover { background: var(--ink); color: var(--paper); }
+.today-jumps { display: none; }
+.task-group-head:has(.log-weights) { align-items: center; }
 .task-group-head span { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .app-shell button:focus-visible { outline: 3px solid #1d60b8; outline-offset: 2px; }
 
@@ -1049,14 +1055,27 @@ footer { display: flex; justify-content: space-between; padding: 34px 0 55px; fo
 .routine-error { color: #c52e20; }
 
 @media (max-width: 760px) {
-  .today { padding-top: 34px; }
-  .today-hero h1 { font-size: clamp(46px, 15vw, 76px); }
-  .today-facts { margin-top: 32px; }
+  .today { display: flex; flex-direction: column; padding-top: 16px; }
+  .today-hero .eyebrow { margin-bottom: 8px; font-size: 11px; letter-spacing: .06em; }
+  .today-hero h1 { max-width: none; font-size: clamp(27px, 8vw, 38px); line-height: .95; letter-spacing: -.05em; }
+  .today-note { margin-top: 8px; font-size: 14px; }
+  .today-facts { order: 1; margin-top: 44px; }
+  .today-jumps { display: flex; gap: 8px; margin: 0 -5vw; padding: 2px 5vw 10px; overflow-x: auto; scrollbar-width: none; }
+  .today-jumps::-webkit-scrollbar { display: none; }
+  .today-jumps button { flex: 0 0 auto; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--ink); background: none; color: inherit; font-size: 12px; font-weight: 900; }
   .today-facts dd small { display: block; margin: 7px 0 0; }
-  .today-week button { min-height: 82px; }
-  .back-check { grid-template-columns: 1fr; margin: 36px 0; }
-  .back-check button { flex: 1; min-height: 48px; padding: 0 8px; }
-  .task-group-head { padding-inline: 5px; }
+  .today-week { margin-top: 14px; border-top: 1px solid; }
+  .today-week button { gap: 3px; min-height: 52px; padding: 6px 0; }
+  .today-week strong { font-size: 17px; }
+  .today-week small { display: none; }
+  .back-check { gap: 10px 12px; width: 100%; margin: 10px 0; }
+  .back-check > p { font-size: 11px; line-height: 1.2; letter-spacing: 0; }
+  .back-check button { min-height: 44px; padding: 0 11px; font-size: 11px; }
+  .back-check .back-check-advice { font-size: 14px; }
+  .task-group { scroll-margin-top: 62px; }
+  #log-weights { scroll-margin-top: 78px; }
+  .task-group + .task-group { margin-top: 22px; }
+  .task-group-head { padding: 10px 5px 4px; }
   .site-header { height: 62px; padding: 0 5vw; }
   .header-progress span:first-child { display: none; }
   .progress-track { width: 64px; }
@@ -1153,7 +1172,7 @@ footer { display: flex; justify-content: space-between; padding: 34px 0 55px; fo
   .check { width: 25px; height: 25px; }
   .group-label { margin-left: 5px; }
   .task-head { padding-inline: 5px; }
-  .task-row { grid-template-columns: 36px 1fr 30px; min-height: 76px; padding-inline: 5px; }
+  .task-row { grid-template-columns: 36px 1fr 30px; min-height: 60px; padding-block: 9px; padding-inline: 5px; }
   .task-row.has-alternate { padding-right: 5px; }
   .task-copy { padding-right: 10px; }
   .task-row.has-alternate .task-copy { padding-right: 52px; }

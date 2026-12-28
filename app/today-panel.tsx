@@ -2,7 +2,7 @@
 
 import type { AdditionalExercise } from "@/lib/exercise-library";
 import { getDaysToMarathon } from "@/lib/marathon-plan";
-import { isDayComplete, type TrainingDay, type TrainingTask } from "@/lib/training-plan";
+import { groupTasks, isDayComplete, TASK_GROUP_LABELS, type TrainingDay, type TrainingTask } from "@/lib/training-plan";
 import TaskChecklist from "./task-checklist";
 
 const BACK_FEEL = [
@@ -26,6 +26,7 @@ export default function TodayPanel({
   weights,
   weightHistory,
   onLog,
+  onLogWeights,
 }: {
   day: TrainingDay;
   week: TrainingDay[];
@@ -41,10 +42,15 @@ export default function TodayPanel({
   weights: Record<string, string>;
   weightHistory: Array<{ weekStart: string; weights: Record<string, string> }>;
   onLog: (task: TrainingTask, key: string, value: string) => void;
+  onLogWeights: () => void;
 }) {
   const run = day.tasks.find((task) => task.category === "run");
   const ids = [...day.tasks.map((task) => task.id), ...extras.map((exercise) => exercise.id)];
   const done = ids.filter((id) => completed[id]).length;
+  const groups = groupTasks(day.tasks);
+  // On days that start with something else, offer a way straight to the lifts.
+  const jumps = [...groups].sort((a, b) => Number(b.group === "gym") - Number(a.group === "gym"));
+  const showJumps = groups.findIndex(({ group }) => group === "gym") > 0;
   const daysLeft = getDaysToMarathon(day.date ?? "");
   const kmDone = week.flatMap((item) => item.tasks).reduce((sum, task) => sum + (completed[task.id] ? task.km ?? 0 : 0), 0);
   const advice = BACK_FEEL.find((option) => option.value === backFeel)?.advice;
@@ -98,6 +104,20 @@ export default function TodayPanel({
         {advice ? <p className="back-check-advice" role="status">{advice}</p> : null}
       </div>
 
+      {showJumps ? (
+        <nav className="today-jumps" aria-label="Jump to a part of today">
+          {jumps.map(({ group, tasks }) => group ? (
+            <button
+              key={tasks[0].id}
+              type="button"
+              onClick={() => document.getElementById(`today-${tasks[0].id}`)?.scrollIntoView({ block: "start" })}
+            >
+              {TASK_GROUP_LABELS[group]}
+            </button>
+          ) : null)}
+        </nav>
+      ) : null}
+
       <div className="task-list">
         <TaskChecklist
           tasks={day.tasks}
@@ -109,6 +129,7 @@ export default function TodayPanel({
           weights={weights}
           weightHistory={weightHistory}
           onLog={onLog}
+          onLogWeights={onLogWeights}
         />
       </div>
     </section>
