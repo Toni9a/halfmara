@@ -168,7 +168,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
     ? EASY
     : isThreshold
       ? easeIn
-        ? "Start at 4:45 /KM · go to 4:25–4:30 only if your back is quiet · 2 min jog between"
+        ? "Start at 4:45 /KM · build to 4:25–4:30 only if it feels smooth · 2 min jog between"
         : "4:25–4:30 /KM · 2 min jog between"
       : "5:00–5:05 /KM · easy running around it";
   const longDetail = spec.tuneUp
