@@ -41,6 +41,7 @@ button { color: inherit; }
   letter-spacing: -.02em;
   cursor: pointer;
 }
+.widget-notice { margin: 0; padding: 12px 20px; border-bottom: 1px solid currentColor; font-size: 13px; font-weight: 700; }
 .header-progress { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: 12px; font-weight: 800; }
 .progress-track { display: block; width: 84px; height: 7px; border: 1.5px solid; border-radius: 99px; overflow: hidden; }
 .progress-track i { display: block; height: 100%; background: var(--ink); transition: width .35s ease; }

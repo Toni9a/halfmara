@@ -31,6 +31,7 @@ import {
 import TodayPanel from "./today-panel";
 import TaskChecklist, { type Workout } from "./task-checklist";
 import { getDrillSetKeys } from "@/lib/drill-log";
+import { parseWidgetTicks, withoutWidgetTicks } from "@/lib/widget-ticks";
 import { getMarathonWeekInfo } from "@/lib/marathon-plan";
 import {
   getRunSessionsForWeek,
@@ -62,6 +63,7 @@ export default function Planner({ user }: { user: AuthUser }) {
   const [updatedAt, setUpdatedAt] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [syncReady, setSyncReady] = useState(false);
+  const [widgetNotice, setWidgetNotice] = useState("");
   const [shoeImage, setShoeImage] = useState(DEFAULT_SHOE);
   const [shoeTone, setShoeTone] = useState<ShoeTone>("original");
   const [shoeLoaded, setShoeLoaded] = useState(false);
@@ -268,6 +270,26 @@ export default function Planner({ user }: { user: AuthUser }) {
     user.id,
     weightsStorageKey,
   ]);
+
+  // Ticks from the phone widget wait for the saved progress, so they land on top of it.
+  useEffect(() => {
+    if (!loaded || !syncReady) return;
+    const timeout = window.setTimeout(() => {
+      const validIds = new Set(getTrainingWeek(weekKey).flatMap((day) => day.tasks.map((task) => task.id)));
+      const sent = parseWidgetTicks(window.location.search, validIds);
+      if (!sent) return;
+      window.history.replaceState(null, "", withoutWidgetTicks(window.location.href));
+      const count = Object.keys(sent.ticks).length;
+      if (sent.weekStart !== weekKey) {
+        setWidgetNotice("Those widget ticks are from another week, so they were not saved.");
+      } else if (count > 0) {
+        setCompleted((current) => ({ ...current, ...sent.ticks }));
+        setUpdatedAt(Date.now());
+        setWidgetNotice(`${count} ${count === 1 ? "change" : "changes"} saved from your widget.`);
+      }
+    }, 0);
+    return () => window.clearTimeout(timeout);
+  }, [loaded, syncReady, weekKey]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -535,6 +557,7 @@ export default function Planner({ user }: { user: AuthUser }) {
           </button>
         </div>
       </header>
+      {widgetNotice ? <p className="widget-notice" role="status">{widgetNotice}</p> : null}
 
       {!active ? (
         <section className="overview">
