@@ -16,7 +16,8 @@ type WallpaperOverlayOptions = {
 };
 
 function isCardioTask(task: WallpaperTask) {
-  return task.category === "run" || /run|interval|football|zone 2|marathon/i.test(task.title);
+  if (task.category) return task.category === "run";
+  return /run|interval|football|zone 2|marathon/i.test(task.title);
 }
 
 function isStrengthTask(task: WallpaperTask) {
@@ -358,7 +359,19 @@ export function createWallpaperOverlayImage({
               gap: 9,
             }}
           >
-            {day.tasks.slice(0, 6).map((task) => (
+            {day.lines?.map((line) => {
+              const lineDone = line.taskIds.filter((id) => completed[id]).length;
+              const isDone = lineDone === line.taskIds.length;
+              return (
+                <div key={line.id} style={{ display: "flex", alignItems: "center", fontSize: 27, minHeight: 44 }}>
+                  <div style={{ display: "flex", width: 24, height: 24, borderRadius: 12, marginRight: 15, border: "2px solid rgba(255,255,255,0.8)", backgroundColor: isDone ? "#9eeeff" : "transparent" }} />
+                  <div style={{ display: "flex", width: 290, fontSize: 20, fontWeight: 700, color: "#9eeeff" }}>{line.label}</div>
+                  <div style={{ display: "flex", flex: 1, fontWeight: 700, textDecoration: isDone ? "line-through" : "none" }}>{line.title}</div>
+                  <div style={{ display: "flex", color: "rgba(255,255,255,0.8)", fontSize: 21 }}>{lineDone}/{line.taskIds.length}</div>
+                </div>
+              );
+            })}
+            {(day.lines ? [] : day.tasks.slice(0, 6)).map((task) => (
               <div key={task.id} style={{ display: "flex", alignItems: "center", fontSize: 20 }}>
                 <div
                   style={{

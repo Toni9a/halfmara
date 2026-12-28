@@ -18,8 +18,9 @@ import { getBaseWeightKey } from "@/lib/strength-progress";
 import {
   getRunSessionsForWeek,
   getTrainingWeek,
+  type TaskGroup,
   RUN_TASK_IDS,
-  STRENGTH_SESSION_BY_DAY,
+  getStrengthSessionId,
 } from "@/lib/training-plan";
 
 export type PublicProfileCard = {
@@ -64,6 +65,8 @@ export type PublicProfile = {
         optional: boolean;
         completed: boolean;
         kind: "run" | "strength" | "other";
+        group: TaskGroup | null;
+        km: number | null;
       }>;
     }>;
     runs: Array<{
@@ -288,7 +291,7 @@ function buildPublicPlan(row: {
   }
 
   const publicDays = days.map((day) => {
-    const extras = additions[STRENGTH_SESSION_BY_DAY[day.day] ?? ""] ?? [];
+    const extras = additions[getStrengthSessionId(weekStart, day.day) ?? ""] ?? [];
     return {
       day: day.day,
       short: day.short,
@@ -306,6 +309,8 @@ function buildPublicPlan(row: {
             : task.category === "strength" || getDefaultExerciseId(task.id)
               ? "strength" as const
               : "other" as const,
+          group: task.group ?? null,
+          km: task.km ?? null,
         })),
         ...extras.map((exercise) => ({
           id: exercise.id,
@@ -314,6 +319,8 @@ function buildPublicPlan(row: {
           optional: false,
           completed: Boolean(completed[exercise.id]),
           kind: "strength" as const,
+          group: null,
+          km: null,
         })),
       ],
     };

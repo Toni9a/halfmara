@@ -13,7 +13,7 @@ import { getCurrentUser } from "@/lib/auth";
 import {
   getTrainingWeek,
   isTaperWeek,
-  STRENGTH_SESSION_BY_DAY,
+  getStrengthSessionId,
 } from "@/lib/training-plan";
 import { getWeekKey } from "@/lib/week-key";
 
@@ -61,7 +61,7 @@ export async function GET() {
   }).format(new Date()).toUpperCase();
 
   const sessions = getTrainingWeek(weekStart).flatMap((day) => {
-    const sessionId = STRENGTH_SESSION_BY_DAY[day.day];
+    const sessionId = getStrengthSessionId(weekStart, day.day);
     if (!sessionId) return [];
 
     const planned = day.tasks.flatMap((task) => {

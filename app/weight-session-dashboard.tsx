@@ -145,9 +145,10 @@ const UPPER_TARGETS = new Set([
   "delts",
   "lats",
   "pectorals",
+  "spine",
   "upper back",
 ]);
-const LOWER_TARGETS = new Set(["abductors", "calves", "glutes", "quads"]);
+const LOWER_TARGETS = new Set(["abductors", "calves", "glutes", "hamstrings", "quads", "spine"]);
 const MACHINE_EXERCISES = Object.values(EXERCISE_LIBRARY)
   .filter((exercise) => exercise.equipment.endsWith(" machine"))
   .sort((a, b) => a.name.localeCompare(b.name));

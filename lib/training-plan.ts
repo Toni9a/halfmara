@@ -1,3 +1,15 @@
+import { MARATHON_WEEKS } from "@/lib/marathon-plan";
+
+export type TaskGroup = "prep" | "run" | "gym" | "back" | "stretch";
+
+export const TASK_GROUP_LABELS: Record<TaskGroup, string> = {
+  prep: "PREP + SPRING",
+  run: "RUN",
+  gym: "GYM",
+  back: "LOWER BACK + CORE",
+  stretch: "STRETCH",
+};
+
 export type TrainingTask = {
   id: string;
   title: string;
@@ -6,6 +18,10 @@ export type TrainingTask = {
   category?: "run" | "strength" | "mobility" | "other";
   exerciseId?: string;
   metric?: "kg" | "reps";
+  /** Section heading in the daily checklist. */
+  group?: TaskGroup;
+  /** Planned run distance, used to match imported runs. */
+  km?: number;
 };
 
 export type NutritionTarget = {
@@ -266,7 +282,29 @@ const TAPER_WEEKS: Record<string, TrainingDay[]> = {
 };
 
 export function getTrainingWeek(weekStart: string) {
-  return TAPER_WEEKS[weekStart] ?? BASE_WEEK;
+  return TAPER_WEEKS[weekStart] ?? MARATHON_WEEKS[weekStart] ?? BASE_WEEK;
+}
+
+export function isMarathonWeek(weekStart: string) {
+  return Boolean(MARATHON_WEEKS[weekStart]);
+}
+
+/** In consecutive order, so a day can show the same group twice if the plan needs it. */
+export function groupTasks(tasks: TrainingTask[]) {
+  const groups: Array<{ group?: TaskGroup; tasks: TrainingTask[] }> = [];
+  for (const task of tasks) {
+    const last = groups.at(-1);
+    if (last && last.group === task.group) last.tasks.push(task);
+    else groups.push({ group: task.group, tasks: [task] });
+  }
+  return groups;
+}
+
+export function isDayComplete(day: TrainingDay, completed: Record<string, boolean>, extraIds: string[] = []) {
+  const grouped = day.tasks.some((task) => task.group);
+  if (day.day === "FRIDAY" && !grouped) return day.tasks.some((task) => completed[task.id]);
+  return day.tasks.every((task) => task.optional || completed[task.id] ||
+    (task.id === "fri-run" && completed["fri-football"])) && extraIds.every((id) => completed[id]);
 }
 
 export function isTaperWeek(weekStart: string) {
@@ -308,3 +346,12 @@ export const STRENGTH_SESSION_BY_DAY: Record<string, string> = {
   THURSDAY: "upper-b",
   SUNDAY: "light-lower",
 };
+
+/** Marathon weeks move leg day to Tuesday evening; Wednesday has no gym. */
+export function getStrengthSessionId(weekStart: string, day: string): string | undefined {
+  if (isMarathonWeek(weekStart)) {
+    if (day === "TUESDAY") return "heavy-lower";
+    if (day === "WEDNESDAY") return undefined;
+  }
+  return STRENGTH_SESSION_BY_DAY[day];
+}

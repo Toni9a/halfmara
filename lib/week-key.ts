@@ -23,6 +23,11 @@ export function getWeekKey(
   );
 }
 
+/** Today's date (YYYY-MM-DD) in the given time zone. */
+export function getLocalDate(date = new Date(), timeZone = DEFAULT_TIME_ZONE) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
 /** Returns the Monday date for an already-local YYYY-MM-DD date. */
 export function getWeekKeyFromLocalDate(localDate: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(localDate)) {

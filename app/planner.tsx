@@ -15,12 +15,11 @@ import WeightSessionDashboard, {
 import HealthSyncPanel from "./health-sync-panel";
 import RoutineAssistant from "./routine-assistant";
 import ProfileSharing from "./profile-sharing";
-import { getWeekKey } from "@/lib/week-key";
+import { getLocalDate, getWeekKey } from "@/lib/week-key";
 import {
+  type AdditionalExercise,
   type AdditionalExercises,
-  EXERCISE_LIBRARY,
   getNextExerciseId,
-  getSelectedExercise,
 } from "@/lib/exercise-library";
 import {
   EMPTY_ROUTINE_OVERRIDES,
@@ -28,11 +27,16 @@ import {
   type RoutineOverrides,
   type RoutineProposal,
 } from "@/lib/routine-ai";
+import TodayPanel from "./today-panel";
+import TaskChecklist from "./task-checklist";
+import { getMarathonWeekInfo } from "@/lib/marathon-plan";
 import {
   getRunSessionsForWeek,
+  getStrengthSessionId,
   getTrainingWeek,
+  isDayComplete,
+  isMarathonWeek,
   isTaperWeek,
-  STRENGTH_SESSION_BY_DAY,
   TAPER_NOTES,
   type TrainingDay as Day,
   type TrainingTask as Task,
@@ -62,6 +66,9 @@ export default function Planner({ user }: { user: AuthUser }) {
   const weekKey = getWeekKey();
   const week = getTrainingWeek(weekKey);
   const taperWeek = isTaperWeek(weekKey);
+  const marathonWeek = isMarathonWeek(weekKey);
+  const marathonInfo = getMarathonWeekInfo(weekKey);
+  const [todayDate, setTodayDate] = useState(() => getLocalDate());
   const allTasks = week.flatMap((day) => day.tasks);
   const runSessions = getRunSessionsForWeek(week);
   const completedStorageKey = `full-week-v4-${user.id}-${weekKey}-completed`;
@@ -78,6 +85,7 @@ export default function Planner({ user }: { user: AuthUser }) {
     const loadedWeekKey = weekKey;
     const checkForNewWeek = () => {
       if (getWeekKey() !== loadedWeekKey) window.location.reload();
+      else setTodayDate(getLocalDate());
     };
     const interval = window.setInterval(checkForNewWeek, 60_000);
     document.addEventListener("visibilitychange", checkForNewWeek);
@@ -355,7 +363,7 @@ export default function Planner({ user }: { user: AuthUser }) {
     return days;
   })();
   const strengthSessions: StrengthSession[] | undefined = (() => {
-    if (!isTaperWeek(weekKey)) return undefined;
+    if (!taperWeek && !marathonWeek) return undefined;
     return getTrainingWeek(weekKey).flatMap((day) => {
       const exercises = day.tasks
         .filter((task) => task.category === "strength")
@@ -365,11 +373,11 @@ export default function Planner({ user }: { user: AuthUser }) {
           prescription: task.detail,
           libraryId: task.exerciseId,
           metric: task.metric,
-          allowAlternates: false,
+          allowAlternates: marathonWeek && !task.exerciseId,
         }));
       if (exercises.length === 0) return [];
       return [{
-        id: STRENGTH_SESSION_BY_DAY[day.day] ?? `taper-${day.short.toLowerCase()}`,
+        id: getStrengthSessionId(weekKey, day.day) ?? `taper-${day.short.toLowerCase()}`,
         day: day.short,
         title: day.label,
         focus: day.focus,
@@ -382,6 +390,20 @@ export default function Planner({ user }: { user: AuthUser }) {
   const finishedRuns = runSessions.filter((session) =>
     session.taskIds.some((taskId) => completed[taskId]),
   ).length;
+
+  const toggleTask = (key: string) => {
+    setCompleted((current) => ({ ...current, [key]: !current[key] }));
+    setUpdatedAt(Date.now());
+  };
+  const alternateTask = (taskId: string) => {
+    const nextExerciseId = getNextExerciseId(taskId, exerciseSelections);
+    if (!nextExerciseId) return;
+    setExerciseSelections((current) => ({ ...current, [taskId]: nextExerciseId }));
+    setUpdatedAt(Date.now());
+  };
+  const extrasFor = (day: Day) =>
+    additionalExercises[getStrengthSessionId(weekKey, day.day) ?? ""] ?? [];
+  const today = marathonWeek ? effectiveWeek.find((day) => day.date === todayDate) : undefined;
 
   const closeDetail = () => {
     setActiveDay(null);
@@ -443,6 +465,27 @@ export default function Planner({ user }: { user: AuthUser }) {
 
       {!active ? (
         <section className="overview">
+          {today && marathonInfo ? (
+            <TodayPanel
+              day={today}
+              week={effectiveWeek}
+              info={marathonInfo}
+              completed={completed}
+              exerciseSelections={exerciseSelections}
+              extras={extrasFor(today)}
+              backFeel={notes[`BACK-${today.day}`]}
+              onBackFeel={(value) => {
+                setNotes((current) => ({ ...current, [`BACK-${today.day}`]: value }));
+                setUpdatedAt(Date.now());
+              }}
+              onComplete={toggleTask}
+              onAlternate={alternateTask}
+              onOpenDay={(day) => {
+                setActiveDay(day);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            />
+          ) : (
           <div className="intro">
             <p className="eyebrow">{taperWeek ? "HALF-MARATHON TAPER · RACE 20 SEP" : "HYBRID HALF-MARATHON PLAN"}</p>
             <h1>THE FULL<br />WEEK</h1>
@@ -452,6 +495,7 @@ export default function Planner({ user }: { user: AuthUser }) {
               {!taperWeek ? <><br className="desktop-break" /> Reassess the plan after four to six weeks.</> : null}
             </p>
           </div>
+          )}
 
           {taperWeek ? (
             <section className="taper-brief" aria-label="Taper rules">
@@ -466,7 +510,7 @@ export default function Planner({ user }: { user: AuthUser }) {
           >
             <div className="training-objects-head">
               <div>
-                <p className="eyebrow">TRAINING OBJECTS · WEEK 01</p>
+                <p className="eyebrow">TRAINING OBJECTS · {marathonInfo ? `${marathonInfo.phase} · ${marathonInfo.km} KM` : "WEEK 01"}</p>
                 <h2 id="training-objects-title">MAKE THE WEEK MOVE.</h2>
               </div>
               <div className="training-tally">
@@ -564,6 +608,7 @@ export default function Planner({ user }: { user: AuthUser }) {
                 className="paired-weight-dashboard"
                 compact
                 sessions={strengthSessions}
+                defaultSessionId={today && getStrengthSessionId(weekKey, today.day)}
                 completed={completed}
                 weights={weights}
                 exerciseSelections={exerciseSelections}
@@ -621,7 +666,7 @@ export default function Planner({ user }: { user: AuthUser }) {
             weights={weights}
             additionalExercises={additionalExercises}
             exerciseSelections={exerciseSelections}
-            onApply={(proposal) => handleRoutineProposal(proposal, Date.now())}
+            onApply={handleRoutineProposal}
           />
 
           <div className="schedule-heading">
@@ -631,10 +676,7 @@ export default function Planner({ user }: { user: AuthUser }) {
 
           <div className="week-list">
             {effectiveWeek.map((day) => {
-              const required = day.tasks.filter((task) => !task.optional);
-              const complete = day.day === "FRIDAY"
-                ? day.tasks.some((task) => completed[task.id])
-                : required.every((task) => completed[task.id]);
+              const complete = isDayComplete(day, completed);
               const dayDone = day.tasks.filter((task) => completed[task.id]).length;
               return (
                 <article className="day-row" key={day.day}>
@@ -661,8 +703,8 @@ export default function Planner({ user }: { user: AuthUser }) {
           </div>
 
           <footer>
-            <p>REASSESS AFTER 4–6 WEEKS.</p>
-            <span>WEEK 01</span>
+            <p>{marathonInfo ? "LONDON MARATHON · 25 APRIL 2027" : "REASSESS AFTER 4–6 WEEKS."}</p>
+            <span>{marathonInfo ? marathonInfo.phase : "WEEK 01"}</span>
           </footer>
         </section>
       ) : (
@@ -670,25 +712,11 @@ export default function Planner({ user }: { user: AuthUser }) {
           day={active}
           completed={completed}
           exerciseSelections={exerciseSelections}
-          additionalExercises={additionalExercises}
+          extras={extrasFor(active)}
           note={notes[active.day] || ""}
           onBack={closeDetail}
-          onComplete={(key) => {
-            setCompleted((current) => ({ ...current, [key]: !current[key] }));
-            setUpdatedAt(Date.now());
-          }}
-          onAlternate={(taskId) => {
-            const nextExerciseId = getNextExerciseId(
-              taskId,
-              exerciseSelections,
-            );
-            if (!nextExerciseId) return;
-            setExerciseSelections((current) => ({
-              ...current,
-              [taskId]: nextExerciseId,
-            }));
-            setUpdatedAt(Date.now());
-          }}
+          onComplete={toggleTask}
+          onAlternate={alternateTask}
           onNote={(value) => {
             setNotes((current) => ({ ...current, [active.day]: value }));
             setUpdatedAt(Date.now());
@@ -709,7 +737,7 @@ function DayDetail({
   day,
   completed,
   exerciseSelections,
-  additionalExercises,
+  extras,
   note,
   onBack,
   onComplete,
@@ -720,7 +748,7 @@ function DayDetail({
   day: Day;
   completed: Record<string, boolean>;
   exerciseSelections: Record<string, string>;
-  additionalExercises: AdditionalExercises;
+  extras: AdditionalExercise[];
   note: string;
   onBack: () => void;
   onComplete: (key: string) => void;
@@ -728,13 +756,12 @@ function DayDetail({
   onNote: (value: string) => void;
   onNavigate: (direction: number) => void;
 }) {
-  const extras = additionalExercises[STRENGTH_SESSION_BY_DAY[day.day] ?? ""] ?? [];
   const done = [
     ...day.tasks.map((task) => task.id),
     ...extras.map((exercise) => exercise.id),
   ].filter((id) => completed[id]).length;
   const taskCount = day.tasks.length + extras.length;
-  const dayComplete = day.day === "FRIDAY" ? done >= 1 : done === taskCount;
+  const dayComplete = isDayComplete(day, completed, extras.map((exercise) => exercise.id));
 
   return (
     <section className="detail-view">
@@ -761,59 +788,14 @@ function DayDetail({
           <span>SESSION CHECKLIST</span>
           <span>{done}/{taskCount} DONE</span>
         </div>
-        {day.tasks.map((task, index) => {
-          const selectedExercise = task.exerciseId ? undefined : getSelectedExercise(task.id, exerciseSelections);
-          return (
-            <div className="task-row-wrap" key={task.id}>
-              <button
-                className={`task-row ${completed[task.id] ? "is-complete" : ""} ${selectedExercise ? "has-alternate" : ""}`}
-                onClick={() => onComplete(task.id)}
-                aria-pressed={Boolean(completed[task.id])}
-              >
-                <span className="task-number">{String(index + 1).padStart(2, "0")}</span>
-                <span className="task-copy">
-                  <strong>
-                    {selectedExercise?.name.toUpperCase() ?? task.title}
-                  </strong>
-                  <small>{task.detail}{task.optional ? " · OPTIONAL" : ""}</small>
-                </span>
-                <span className="check">{completed[task.id] ? "✓" : ""}</span>
-              </button>
-              {selectedExercise ? (
-                <button
-                  className="task-alternate"
-                  type="button"
-                  onClick={() => onAlternate(task.id)}
-                  aria-label={`Choose an alternative to ${selectedExercise.name}`}
-                >
-                  ALTERNATE ↻
-                </button>
-              ) : null}
-            </div>
-          );
-        })}
-        {extras.map((exercise, index) => {
-          const guide = EXERCISE_LIBRARY[exercise.exerciseId];
-          if (!guide) return null;
-          return (
-            <div className="task-row-wrap" key={exercise.id}>
-              <button
-                className={`task-row ${completed[exercise.id] ? "is-complete" : ""}`}
-                onClick={() => onComplete(exercise.id)}
-                aria-pressed={Boolean(completed[exercise.id])}
-              >
-                <span className="task-number">
-                  {String(day.tasks.length + index + 1).padStart(2, "0")}
-                </span>
-                <span className="task-copy">
-                  <strong>{guide.name.toUpperCase()}</strong>
-                  <small>{exercise.prescription} · ADDED</small>
-                </span>
-                <span className="check">{completed[exercise.id] ? "✓" : ""}</span>
-              </button>
-            </div>
-          );
-        })}
+        <TaskChecklist
+          tasks={day.tasks}
+          extras={extras}
+          completed={completed}
+          exerciseSelections={exerciseSelections}
+          onComplete={onComplete}
+          onAlternate={onAlternate}
+        />
       </div>
 
       <div className="log-area">

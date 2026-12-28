@@ -1,3 +1,6 @@
+import { MARATHON_WEEKS } from "@/lib/marathon-plan";
+import { getWeekKeyFromLocalDate } from "@/lib/week-key";
+
 export type HealthWorkoutInput = {
   id?: string;
   workoutType: string;
@@ -23,15 +26,15 @@ export type PlannedHealthSession = {
 export const plannedHealthSessions: PlannedHealthSession[] = [
   { key: "mon-run", label: "Monday · Optional Zone 2", day: 1, kind: "run", taskIds: ["mon-run"] },
   { key: "mon-strength", label: "Monday · Upper A", day: 1, kind: "strength", taskIds: ["mon-push", "mon-pull", "mon-shoulders", "mon-accessory", "mon-core"] },
-  { key: "tue-run", label: "Tuesday · Intervals", day: 2, kind: "run", taskIds: ["tue-intervals"] },
-  { key: "wed-run", label: "Wednesday · 8K Zone 2", day: 3, kind: "run", taskIds: ["wed-run"] },
-  { key: "wed-strength", label: "Wednesday · Heavy Lower", day: 3, kind: "strength", taskIds: ["wed-goblet", "wed-rdl", "wed-split", "wed-calves", "wed-tibs"] },
+  { key: "tue-run", label: "Tuesday · Quality run", day: 2, kind: "run", taskIds: ["tue-intervals"] },
+  { key: "wed-run", label: "Wednesday · Easy run", day: 3, kind: "run", taskIds: ["wed-run"] },
+  { key: "wed-strength", label: "Heavy Lower", day: 3, kind: "strength", taskIds: ["wed-goblet", "wed-rdl", "wed-split", "wed-calves", "wed-tibs"] },
   { key: "thu-strength", label: "Thursday · Upper B", day: 4, kind: "strength", taskIds: ["thu-push", "thu-pull", "thu-arms", "thu-core", "thu-mobility"] },
   { key: "fri-football", label: "Friday · Football", day: 5, kind: "football", taskIds: ["fri-football"] },
   { key: "fri-run", label: "Friday · Zone 2 Run", day: 5, kind: "run", taskIds: ["fri-run"] },
   { key: "sat-run", label: "Saturday · Long Run", day: 6, kind: "run", taskIds: ["sat-long"] },
   { key: "sun-strength", label: "Sunday · Light Lower", day: 0, kind: "strength", taskIds: ["sun-stepups", "sun-rdl", "sun-calves", "sun-hips", "sun-balance"] },
-  { key: "sun-race", label: "Sunday · Half Marathon", day: 0, kind: "run", taskIds: ["sun-race"] },
+  { key: "sun-race", label: "Sunday · Race", day: 0, kind: "run", taskIds: ["sun-race"] },
 ];
 
 export type WorkoutMatch = {
@@ -105,6 +108,13 @@ export function matchHealthWorkout(workout: HealthWorkoutInput, now = new Date()
     if (taperMatch && distanceKm >= taperMatch.minKm && distanceKm <= taperMatch.maxKm) {
       return clearMatch(taperMatch.key, 96, `${taperMatch.label} measured ${distanceKm.toFixed(1)} km`);
     }
+    const planned = getMarathonRun(workout.localDate);
+    if (planned) {
+      const closeEnough = distanceKm >= planned.km * 0.8 && distanceKm <= planned.km * 1.3;
+      return closeEnough
+        ? clearMatch(planned.key, 95, `${planned.title} measured ${distanceKm.toFixed(1)} km`)
+        : reviewMatch(planned.key, 60, `Planned ${planned.km} km, measured ${distanceKm.toFixed(1)} km`);
+    }
     if (day === 3 && distanceKm >= 7.2 && distanceKm <= 8.8) {
       return clearMatch("wed-run", 98, `Wednesday run measured ${distanceKm.toFixed(1)} km`);
     }
@@ -125,7 +135,8 @@ export function matchHealthWorkout(workout: HealthWorkoutInput, now = new Date()
 
   if (includesAny(type, STRENGTH_WORDS)) {
     const strengthSession = plannedHealthSessions.find(
-      (session) => session.day === day && session.kind === "strength",
+      (session) => session.kind === "strength" &&
+        (isMarathonLegDay(workout.localDate) ? session.key === "wed-strength" : session.day === day),
     );
     return reviewMatch(
       strengthSession?.key ?? null,
@@ -137,6 +148,21 @@ export function matchHealthWorkout(workout: HealthWorkoutInput, now = new Date()
   }
 
   return reviewMatch(null, 10, "Workout type is not mapped to a planned session");
+}
+
+function getMarathonDay(localDate: string) {
+  return MARATHON_WEEKS[getWeekKeyFromLocalDate(localDate)]?.find((day) => day.date === localDate);
+}
+
+function getMarathonRun(localDate: string) {
+  const task = getMarathonDay(localDate)?.tasks.find((candidate) => candidate.category === "run" && candidate.km);
+  const session = task && plannedHealthSessions.find((candidate) => candidate.taskIds.includes(task.id));
+  return task?.km && session ? { key: session.key, km: task.km, title: task.title } : null;
+}
+
+/** The marathon block does its heavy leg session on Tuesday. */
+function isMarathonLegDay(localDate: string) {
+  return getMarathonDay(localDate)?.day === "TUESDAY";
 }
 
 export function getPlannedSession(key: string | null | undefined) {
