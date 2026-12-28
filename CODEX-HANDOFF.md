@@ -75,6 +75,7 @@ Relevant files:
 
 ## London Marathon block (28 December 2026 to 25 April 2027)
 
+- Coaching rules: Tuesday is the hard run and the only jumps; heavy legs Wednesday; Thursday back work and holds are two sets; Saturday long run (32 km at most); Sunday is rest. Threshold is 4:40–4:50 /KM. Each week's `tue` sets the session and a total that must fit its warm-up, reps and cool-down.
 - `lib/marathon-plan.ts` holds the weekly distances, daily sessions and progressions. `getTrainingWeek` picks it up by week key, then returns to the normal programme after race week.
 - Tasks carry a `group` (prep, run, gym, back, stretch) and runs carry a planned `km`. Heavy legs are on Wednesday after the easy run. toni does not want legs on the same day as the hard run (Tuesday).
 - `app/today-panel.tsx` replaces the intro during the block. `app/task-checklist.tsx` is the grouped tick list shared with the day view.

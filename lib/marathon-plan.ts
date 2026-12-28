@@ -7,32 +7,35 @@ import type { TaskGroup, TrainingDay, TrainingTask } from "@/lib/training-plan";
  *   run from 28 Dec and 4 Jan and the 50 km week is dropped. From 11 Jan the
  *   plan is back on its original dates.
  * - Extra easy running lifts the peak from 66 to 72 km. It goes on Thursdays;
- *   threshold, marathon pace and long runs match the source.
+ *   marathon pace matches the source.
+ * - Tuesday sessions are sized so the reps, warm-up and cool-down fit the day's distance.
  * - Heavy legs are on Wednesday after the easy run, never on the same day as the hard run.
- * - Lower back work is added on every day except Tuesday.
+ * - Threshold is 4:40–4:50 /KM, not 4:25–4:30: that matches the 1:44:36 half in September.
+ * - The longest run is 32 km, and it is easy all the way.
+ * - Light core is on Monday and Friday, the loaded back session on Thursday, and Sunday is a rest day.
  */
 export const MARATHON_RACE_DATE = "2027-04-25";
 
 type Phase = "base" | "build" | "spec" | "peak" | "cut" | "taper" | "taper2" | "race";
-type WeekSpec = { phase: Phase; km: number; longKm: number; thuKm?: number; tuneUp?: boolean };
+type WeekSpec = { phase: Phase; km: number; longKm: number; thuKm?: number; tuneUp?: boolean; longEasy?: boolean; tue?: [title: string, km: number] };
 
 const WEEKS: Record<string, WeekSpec> = {
   "2026-12-28": { phase: "base", km: 42, longKm: 16 },
   "2027-01-04": { phase: "base", km: 46, longKm: 18 },
   "2027-01-11": { phase: "cut", km: 40, longKm: 14 },
-  "2027-01-18": { phase: "build", km: 52, longKm: 22 },
-  "2027-01-25": { phase: "build", km: 56, longKm: 24 },
-  "2027-02-01": { phase: "build", km: 62, longKm: 26, thuKm: 4 },
+  "2027-01-18": { phase: "build", km: 52, longKm: 22, tue: ["THRESHOLD 3 × 10 MIN", 11] },
+  "2027-01-25": { phase: "build", km: 56, longKm: 24, tue: ["THRESHOLD 3 × 10 MIN", 11] },
+  "2027-02-01": { phase: "build", km: 62, longKm: 26, thuKm: 4, tue: ["THRESHOLD 4 × 10 MIN", 13] },
   "2027-02-08": { phase: "cut", km: 45, longKm: 16 },
-  "2027-02-15": { phase: "spec", km: 62, longKm: 26, thuKm: 4 },
-  "2027-02-22": { phase: "spec", km: 66, longKm: 28, thuKm: 4 },
-  "2027-03-01": { phase: "spec", km: 60, longKm: 21, thuKm: 5, tuneUp: true },
+  "2027-02-15": { phase: "spec", km: 62, longKm: 26, thuKm: 4, tue: ["MARATHON PACE 2 × 5 KM", 14] },
+  "2027-02-22": { phase: "spec", km: 66, longKm: 28, thuKm: 4, tue: ["MARATHON PACE 2 × 5 KM", 14] },
+  "2027-03-01": { phase: "spec", km: 60, longKm: 21, thuKm: 5, tuneUp: true, tue: ["MARATHON PACE 2 × 4 KM", 12] },
   "2027-03-08": { phase: "cut", km: 48, longKm: 18 },
-  "2027-03-15": { phase: "peak", km: 70, longKm: 30, thuKm: 6 },
-  "2027-03-22": { phase: "peak", km: 72, longKm: 32, thuKm: 6 },
-  "2027-03-29": { phase: "peak", km: 70, longKm: 33, thuKm: 5 },
-  "2027-04-05": { phase: "taper", km: 52, longKm: 24 },
-  "2027-04-12": { phase: "taper2", km: 42, longKm: 18 },
+  "2027-03-15": { phase: "peak", km: 70, longKm: 30, thuKm: 6, tue: ["MARATHON PACE 2 × 5 KM", 14] },
+  "2027-03-22": { phase: "peak", km: 72, longKm: 32, thuKm: 6, longEasy: true, tue: ["MARATHON PACE 2 × 5 KM", 14] },
+  "2027-03-29": { phase: "peak", km: 68, longKm: 30, thuKm: 5, tue: ["MARATHON PACE 2 × 5 KM", 14] },
+  "2027-04-05": { phase: "taper", km: 52, longKm: 24, tue: ["MARATHON PACE 2 × 4 KM", 12] },
+  "2027-04-12": { phase: "taper2", km: 42, longKm: 18, tue: ["MARATHON PACE 2 × 3 KM", 10] },
   "2027-04-19": { phase: "race", km: 64.2, longKm: 42.2 },
 };
 
@@ -57,15 +60,8 @@ const REVIEW_NOTES: Record<string, string> = {
   "2027-03-08": "Peak check. If the 60s felt comfortable, the week of 22 March can go up to 80 KM with more zone 2. Otherwise 72 KM is the top.",
 };
 
-const QUALITY: Record<Exclude<Phase, "race">, string> = {
-  base: "THRESHOLD 3 × 8 MIN",
-  build: "THRESHOLD 4 × 10 MIN",
-  spec: "MARATHON PACE 2 × 6 KM",
-  peak: "MARATHON PACE 2 × 6 KM",
-  cut: "EASY + 6 STRIDES",
-  taper: "MARATHON PACE 2 × 4 KM",
-  taper2: "MARATHON PACE 2 × 4 KM",
-};
+/** Tuesday when a week sets no session of its own. A set session's km covers warm-up, reps, jogs and cool-down. */
+const defaultQuality = (phase: Phase) => (phase === "cut" ? "EASY + 6 STRIDES" : "THRESHOLD 3 × 8 MIN");
 
 const EASY = "Zone 2 · stay under 150 BPM, slow down if it climbs · about 6:30–7:00 /KM";
 const DAY_NAMES = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
@@ -85,9 +81,9 @@ const STRETCH_DETAIL = "Hip flexors · hamstrings · glutes · calves · child's
 
 type BackDose = { extension: string; birdDog: string; sidePlank: string; deadBug: string; carry: string };
 const BACK: Record<Phase, BackDose> = {
-  base: { extension: "3 × 12 · bodyweight, 2 sec squeeze", birdDog: "3 × 10 each side · 3 sec hold", sidePlank: "3 × 30 sec each side", deadBug: "3 × 10", carry: "3 × 30 m each side" },
-  build: { extension: "3 × 10 · hold a 5–10 kg plate", birdDog: "3 × 10 each side · 5 sec hold", sidePlank: "3 × 40 sec each side", deadBug: "3 × 12", carry: "3 × 40 m each side · heavier" },
-  spec: { extension: "3 × 10 · keep the build weight", birdDog: "3 × 10 each side · 5 sec hold", sidePlank: "3 × 45 sec each side", deadBug: "3 × 12", carry: "3 × 40 m each side" },
+  base: { extension: "2 × 12 · bodyweight, 2 sec squeeze", birdDog: "3 × 10 each side · 3 sec hold", sidePlank: "3 × 30 sec each side", deadBug: "3 × 10", carry: "2 × 30 m each side" },
+  build: { extension: "2 × 10 · hold a 5–10 kg plate", birdDog: "3 × 10 each side · 5 sec hold", sidePlank: "3 × 40 sec each side", deadBug: "3 × 12", carry: "2 × 40 m each side · heavier" },
+  spec: { extension: "2 × 10 · keep the build weight", birdDog: "3 × 10 each side · 5 sec hold", sidePlank: "3 × 45 sec each side", deadBug: "3 × 12", carry: "2 × 40 m each side" },
   peak: { extension: "2 × 10 · keep the build weight", birdDog: "2 × 10 each side · 5 sec hold", sidePlank: "2 × 45 sec each side", deadBug: "2 × 12", carry: "2 × 40 m each side" },
   cut: { extension: "2 × 12 · bodyweight", birdDog: "2 × 10 each side", sidePlank: "2 × 30 sec each side", deadBug: "2 × 10", carry: "2 × 30 m each side" },
   taper: { extension: "2 × 10 · bodyweight", birdDog: "2 × 10 each side", sidePlank: "2 × 30 sec each side", deadBug: "2 × 10", carry: "2 × 30 m each side" },
@@ -108,19 +104,19 @@ const PLYOS: Partial<Record<Phase, Drill[]>> = {
 
 const FULL_ISOMETRICS = (calf: string, copenhagen: string): Drill[] => [
   ["calfbent", "BENT-KNEE CALF HOLD", calf, "sec", true],
-  ["calftop", "SINGLE-LEG CALF HOLD", "3 × 30 sec each side · at the top", "sec"],
-  ["wallsit", "WALL SIT", "4 × 45 sec", "sec"],
-  ["bridge", "SINGLE-LEG GLUTE BRIDGE HOLD", "3 × 30 sec each side", "sec"],
+  ["calftop", "SINGLE-LEG CALF HOLD", "2 × 30 sec each side · at the top", "sec"],
+  ["wallsit", "WALL SIT", "2 × 45 sec", "sec"],
+  ["bridge", "SINGLE-LEG GLUTE BRIDGE HOLD", "2 × 30 sec each side", "sec"],
   ["copenhagen", "COPENHAGEN PLANK", copenhagen, "sec"],
 ];
 const ISOMETRICS: Partial<Record<Phase, Drill[]>> = {
-  base: FULL_ISOMETRICS("4 × 30–45 sec · weighted", "2 × 20 sec each side"),
-  build: FULL_ISOMETRICS("4 × 30–45 sec · add weight", "2 × 30 sec each side"),
-  spec: FULL_ISOMETRICS("4 × 30–45 sec · keep the build weight", "2 × 30 sec each side"),
-  peak: FULL_ISOMETRICS("4 × 30–45 sec · keep the build weight", "2 × 30 sec each side"),
+  base: FULL_ISOMETRICS("2 × 30–45 sec · weighted", "2 × 20 sec each side"),
+  build: FULL_ISOMETRICS("2 × 30–45 sec · add weight", "2 × 30 sec each side"),
+  spec: FULL_ISOMETRICS("2 × 30–45 sec · keep the build weight", "2 × 30 sec each side"),
+  peak: FULL_ISOMETRICS("2 × 30–45 sec · keep the build weight", "2 × 30 sec each side"),
   cut: [["calfbent", "BENT-KNEE CALF HOLD", "2 × 45 sec · weighted", "sec", true], ["wallsit", "WALL SIT", "2 × 45 sec", "sec"], ["bridge", "SINGLE-LEG GLUTE BRIDGE HOLD", "2 × 30 sec each side", "sec"]],
-  taper: [["calfbent", "BENT-KNEE CALF HOLD", "3 × 30 sec · weighted", "sec", true], ["calftop", "SINGLE-LEG CALF HOLD", "2 × 30 sec each side · at the top", "sec"], ["wallsit", "WALL SIT", "3 × 30 sec", "sec"]],
-  taper2: [["calfbent", "BENT-KNEE CALF HOLD", "3 × 30 sec", "sec", true], ["calftop", "SINGLE-LEG CALF HOLD", "2 × 30 sec each side · at the top", "sec"]],
+  taper: [["calfbent", "BENT-KNEE CALF HOLD", "2 × 30 sec · weighted", "sec", true], ["calftop", "SINGLE-LEG CALF HOLD", "2 × 30 sec each side · at the top", "sec"], ["wallsit", "WALL SIT", "2 × 30 sec", "sec"]],
+  taper2: [["calfbent", "BENT-KNEE CALF HOLD", "2 × 30 sec", "sec", true], ["calftop", "SINGLE-LEG CALF HOLD", "2 × 30 sec each side · at the top", "sec"]],
 };
 
 /** IDs start "tue-plyo-" or "thu-iso-": lib/drill-log.ts recognises logs by that prefix. */
@@ -153,16 +149,7 @@ function heavyLegs(phase: Phase): TrainingTask[] {
   }
 }
 
-function sundaySession(phase: Phase): TrainingTask[] {
-  const singleLeg = phase === "base" ? "3 × 10 each side" : phase === "build" ? "3 × 8 each side · lighter" : phase === "cut" ? "2 × 10 each side" : "";
-  return [
-    ...(singleLeg ? [lift("sun-stepups", "DUMBBELL STEP-UP", singleLeg), lift("sun-rdl", "DUMBBELL SINGLE-LEG DEADLIFT", singleLeg)] : []),
-    ...(phase === "cut" ? [] : [lift("sun-hips", "SEATED BAND HIP ABDUCTION", phase.startsWith("taper") ? "2 × 15" : "3 × 15")]),
-    lift("sun-balance", "BALANCE BOARD HOLD", "5 min"),
-  ];
-}
-
-function backWork(day: "mon" | "wed" | "fri" | "sun", phase: Phase): TrainingTask[] {
+function backWork(day: "mon" | "fri", phase: Phase): TrainingTask[] {
   const dose = BACK[phase];
   return [
     back(`${day}-birddog`, "BIRD DOG", dose.birdDog),
@@ -171,13 +158,15 @@ function backWork(day: "mon" | "wed" | "fri" | "sun", phase: Phase): TrainingTas
   ];
 }
 
-/** Same split as the source plan: Mon/Tue/Wed/Fri share what the long run leaves. */
+/** Tuesday gets what its session needs; Monday, Wednesday and Friday share the rest. */
 function splitKm(spec: WeekSpec) {
   const thu = spec.thuKm ?? 0;
   const rest = spec.km - spec.longKm - thu;
-  const shares = spec.km >= 50 ? [0.14, 0.3, 0.3, 0.26] : [0, 0.36, 0.36, 0.28];
-  const [mon, tue, wed, fri] = shares.map((share) => Math.round(rest * share));
-  return { mon, tue, wed: wed + rest - (mon + tue + wed + fri), thu, fri };
+  const tue = spec.tue?.[1] ?? Math.round(rest * 0.36);
+  const easy = rest - tue;
+  const mon = spec.km >= 50 ? Math.round(easy * 0.22) : 0;
+  const fri = Math.round((easy - mon) * 0.44);
+  return { mon, tue, wed: easy - mon - fri, thu, fri };
 }
 
 function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
@@ -185,6 +174,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
   if (phase === "race") return raceWeek(weekStart);
 
   const km = splitKm(spec);
+  const quality = spec.tue?.[0] ?? defaultQuality(phase);
   const dose = BACK[phase];
   const easeIn = EASE_IN_WEEKS.has(weekStart);
   const phaseName = PHASE_NAMES[phase];
@@ -193,38 +183,36 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
     ? EASY
     : isThreshold
       ? easeIn
-        ? "Start at 4:45 /KM · build to 4:25–4:30 only if it feels smooth · 2 min jog between"
-        : "4:25–4:30 /KM · 2 min jog between"
+        ? "4:45–4:50 /KM · controlled, not a race · 2 min jog between"
+        : "4:40–4:45 /KM · controlled, not a race · 2 min jog between"
       : "5:00–5:05 /KM · easy running around it";
   const longDetail = spec.tuneUp
-    ? "Aim under 1:40"
-    : phase === "spec" || phase === "peak"
+    ? "Race it · 1:43 or quicker keeps 3:35 on"
+    : (phase === "spec" || phase === "peak") && !spec.longEasy
       ? "Easy, then the last 8–10 KM at 5:00–5:05 /KM"
       : phase.startsWith("taper")
         ? "Easy, last 5 KM steady"
         : EASY;
   const plyos = PLYOS[phase];
-  const sundayPlyos = phase === "base" || phase === "build";
   const legs = heavyLegs(phase);
 
   return withDates(weekStart, [
     {
-      label: km.mon ? "EASY RUN + UPPER BODY" : "UPPER BODY + BACK", focus: phaseName, runTitle: `${km.mon} KM EASY`,
-      note: REVIEW_NOTES[weekStart] ?? (km.mon ? "Easy run first or well apart from the gym. Finish with the back work." : "No running today. Lift, then give the back work the same attention as the bench."),
+      label: km.mon ? "EASY RUN + UPPER BODY" : "UPPER BODY + CORE", focus: phaseName, runTitle: `${km.mon} KM EASY`,
+      note: REVIEW_NOTES[weekStart] ?? (km.mon ? "Easy run first or well apart from the gym. Finish with the light core work." : "No running today. Lift, then finish with the light core work."),
       tasks: [
         ...(km.mon ? [run("mon-run", `${km.mon} KM EASY`, EASY, km.mon), stretch("mon-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL)] : []),
         lift("mon-push", "BARBELL BENCH PRESS", "4 × 6"),
         lift("mon-pull", "DUMBBELL INCLINE ROW", "4 × 8"),
         lift("mon-shoulders", "DUMBBELL SEATED SHOULDER PRESS", "3 × 8"),
         lift("mon-accessory", "PULL-UP", "3 sets"),
-        lift("mon-backext", "BACK EXTENSION", dose.extension, "back"),
         ...backWork("mon", phase),
         lift("mon-core", "HANGING KNEE RAISE", phase === "cut" || phase.startsWith("taper") ? "2 × 10" : "3 × 12", "back"),
         ...(km.mon ? [] : [stretch("mon-stretch", "15 MIN STRETCH", STRETCH_DETAIL)]),
       ],
     },
     {
-      label: phase === "cut" ? "EASY RUN + STRIDES" : isThreshold ? "THRESHOLD RUN" : "MARATHON PACE RUN", focus: phaseName, runTitle: QUALITY[phase],
+      label: phase === "cut" ? "EASY RUN + STRIDES" : isThreshold ? "THRESHOLD RUN" : "MARATHON PACE RUN", focus: phaseName, runTitle: quality,
       note: easeIn
         ? "If your back tightens on the fast reps, finish the run easy. No gym today."
         : phase === "cut" ? "Easy running with a few quick strides. No gym today."
@@ -232,7 +220,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
       tasks: [
         prep("tue-warmup", "10 MIN WARM-UP", phase === "cut" || phase === "taper2" ? "Easy jog · leg swings · hip circles" : "Easy jog · leg swings · 2 calf holds · 1 wall sit"),
         ...drills("tue", "plyo", plyos),
-        run("tue-intervals", QUALITY[phase], `${km.tue} KM total · ${paceDetail}`, km.tue),
+        run("tue-intervals", quality, `${km.tue} KM total · ${paceDetail}`, km.tue),
         stretch("tue-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL),
       ],
     },
@@ -245,7 +233,6 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
         run("wed-run", `${km.wed} KM EASY`, EASY, km.wed),
         stretch("wed-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL),
         ...legs,
-        ...backWork("wed", phase),
       ],
     },
     {
@@ -258,7 +245,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
         lift("thu-arms", "DUMBBELL LATERAL RAISE", "3 × 12"),
         lift("thu-backext", "BACK EXTENSION", dose.extension, "back"),
         lift("thu-carry", "SUITCASE CARRY", dose.carry, "back"),
-        lift("thu-core", "BAND PALLOF PRESS", phase === "cut" || phase.startsWith("taper") ? "2 × 12" : "3 × 12", "back"),
+        lift("thu-core", "BAND PALLOF PRESS", "2 × 12", "back"),
         ...drills("thu", "iso", ISOMETRICS[phase]),
         ...(km.thu ? [] : [stretch("thu-mobility", "20 MIN MOBILITY", "Hips, ankles and upper back")]),
       ],
@@ -275,7 +262,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
     },
     {
       label: spec.tuneUp ? "HALF MARATHON TUNE-UP" : "LONG RUN", focus: phaseName, runTitle: spec.tuneUp ? "HALF MARATHON" : `${spec.longKm} KM LONG RUN`,
-      note: spec.tuneUp ? "Under 1:40 supports the 3:35 goal." : "Start slower than feels right. No gym today.",
+      note: spec.tuneUp ? "This sets your marathon pace. 1:43 or quicker keeps 3:35 on, and under 1:40 opens up 3:30." : "Start slower than feels right. No gym today.",
       tasks: [
         run("sat-long", spec.tuneUp ? "HALF MARATHON TUNE-UP" : `${spec.longKm} KM LONG RUN`, longDetail, spec.longKm),
         stretch("sat-mobility", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL),
@@ -283,14 +270,9 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
       ],
     },
     {
-      label: phase === "base" || phase === "build" || phase === "cut" ? "SINGLE-LEG + BACK" : "STABILITY + BACK", focus: phaseName,
-      note: "No running today. Slow, controlled reps, and lighter than Wednesday.",
-      tasks: [
-        ...(sundayPlyos ? drills("sun", "plyo", plyos) : []),
-        ...sundaySession(phase),
-        ...backWork("sun", phase),
-        stretch("sun-apt", "APT ROUTINE", "10–15 min · anterior pelvic tilt routine"),
-      ],
+      label: "REST DAY", focus: phaseName,
+      note: "No running and no gym. This is where the week's training sinks in.",
+      tasks: [stretch("sun-apt", "APT ROUTINE", "10–15 min · anterior pelvic tilt routine")],
     },
   ]);
 }
