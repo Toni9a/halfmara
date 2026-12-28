@@ -161,9 +161,9 @@ function getMarathonRun(localDate: string) {
   return task?.km && session ? { key: session.key, km: task.km, title: task.title } : null;
 }
 
-/** The marathon block does its heavy leg session on Tuesday. */
+/** The marathon block does its heavy leg session on Wednesday, except in race week. */
 function isMarathonLegDay(localDate: string) {
-  return getMarathonDay(localDate)?.day === "TUESDAY";
+  return getMarathonDay(localDate)?.tasks.some((task) => task.id === "wed-calves") ?? false;
 }
 
 export function getPlannedSession(key: string | null | undefined) {

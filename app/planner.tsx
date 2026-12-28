@@ -379,7 +379,7 @@ export default function Planner({ user }: { user: AuthUser }) {
         }));
       if (exercises.length === 0) return [];
       return [{
-        id: getStrengthSessionId(weekKey, day.day) ?? `taper-${day.short.toLowerCase()}`,
+        id: getStrengthSessionId(day.day) ?? `taper-${day.short.toLowerCase()}`,
         day: day.short,
         title: day.label,
         focus: day.focus,
@@ -443,7 +443,7 @@ export default function Planner({ user }: { user: AuthUser }) {
         <WeightSessionDashboard
           key={session.id}
           workoutOnly
-          allowAdding={Boolean(getStrengthSessionId(weekKey, day.day))}
+          allowAdding={Boolean(getStrengthSessionId(day.day))}
           sessions={[{ ...session, exercises: session.exercises.filter((exercise) => taskIds.includes(exercise.id)) }]}
           {...workoutProps}
         />
@@ -475,7 +475,7 @@ export default function Planner({ user }: { user: AuthUser }) {
     setUpdatedAt(Date.now());
   };
   const extrasFor = (day: Day) =>
-    additionalExercises[getStrengthSessionId(weekKey, day.day) ?? ""] ?? [];
+    additionalExercises[getStrengthSessionId(day.day) ?? ""] ?? [];
   const today = marathonWeek ? effectiveWeek.find((day) => day.date === todayDate) : undefined;
 
   const closeDetail = () => {
@@ -685,7 +685,7 @@ export default function Planner({ user }: { user: AuthUser }) {
                 className="paired-weight-dashboard"
                 compact
                 sessions={strengthSessions}
-                defaultSessionId={today && getStrengthSessionId(weekKey, today.day)}
+                defaultSessionId={today && getStrengthSessionId(today.day)}
                 {...workoutProps}
               />
             </div>

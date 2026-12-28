@@ -62,7 +62,7 @@ export async function GET() {
   }).format(new Date()).toUpperCase();
 
   const sessions = getTrainingWeek(weekStart).flatMap((day) => {
-    const sessionId = getStrengthSessionId(weekStart, day.day);
+    const sessionId = getStrengthSessionId(day.day);
     if (!sessionId) return [];
 
     const planned = day.tasks.flatMap((task) => {

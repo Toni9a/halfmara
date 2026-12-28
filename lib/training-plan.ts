@@ -351,11 +351,6 @@ export const STRENGTH_SESSION_BY_DAY: Record<string, string> = {
   SUNDAY: "light-lower",
 };
 
-/** Marathon weeks move leg day to Tuesday evening; Wednesday has no gym. */
-export function getStrengthSessionId(weekStart: string, day: string): string | undefined {
-  if (isMarathonWeek(weekStart)) {
-    if (day === "TUESDAY") return "heavy-lower";
-    if (day === "WEDNESDAY") return undefined;
-  }
+export function getStrengthSessionId(day: string): string | undefined {
   return STRENGTH_SESSION_BY_DAY[day];
 }

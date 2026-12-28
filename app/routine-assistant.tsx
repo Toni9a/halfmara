@@ -7,7 +7,6 @@ import {
   type AdditionalExercises,
 } from "@/lib/exercise-library";
 import { getStrengthSessionId } from "@/lib/training-plan";
-import { getWeekKey } from "@/lib/week-key";
 import type { RoutineProposal } from "@/lib/routine-ai";
 
 type RoutineTask = { id: string; title: string; detail?: string };
@@ -28,7 +27,6 @@ export default function RoutineAssistant({
   exerciseSelections: Record<string, string>;
   onApply: (proposal: RoutineProposal, timestamp: number) => void;
 }) {
-  const weekKey = getWeekKey();
   const [message, setMessage] = useState("");
   const [proposal, setProposal] = useState<RoutineProposal | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "applied">("idle");
@@ -57,7 +55,7 @@ export default function RoutineAssistant({
                 detail: task.detail ?? "",
                 completed: Boolean(completed[task.id]),
               })),
-              ...(additionalExercises[getStrengthSessionId(weekKey, day.day) ?? ""] ?? []).flatMap(
+              ...(additionalExercises[getStrengthSessionId(day.day) ?? ""] ?? []).flatMap(
                 (exercise) => {
                   const guide = EXERCISE_LIBRARY[exercise.exerciseId];
                   return guide

@@ -8,7 +8,8 @@ import type { TaskGroup, TrainingDay, TrainingTask } from "@/lib/training-plan";
  *   plan is back on its original dates.
  * - Extra easy running lifts the peak from 66 to 72 km. It goes on Thursdays;
  *   threshold, marathon pace and long runs match the source.
- * - Lower back work is added on every day except Tuesday, which already has Romanian deadlifts.
+ * - Heavy legs are on Wednesday after the easy run, never on the same day as the hard run.
+ * - Lower back work is added on every day except Tuesday.
  */
 export const MARATHON_RACE_DATE = "2027-04-25";
 
@@ -130,7 +131,7 @@ function drills(day: string, group: "plyo" | "iso", list: Drill[] = []): Trainin
 }
 
 /** Leg task IDs keep their "wed-" prefix so logged weights and swaps carry over. */
-function tuesdayLegs(phase: Phase): TrainingTask[] {
+function heavyLegs(phase: Phase): TrainingTask[] {
   const legs = (squat: string, rdl: string, split: string, calf: string, bent: string, tibs: string) => [
     squat && lift("wed-goblet", "DUMBBELL GOBLET SQUAT", squat),
     rdl && lift("wed-rdl", "DUMBBELL ROMANIAN DEADLIFT", rdl),
@@ -204,7 +205,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
         : EASY;
   const plyos = PLYOS[phase];
   const sundayPlyos = phase === "base" || phase === "build";
-  const legs = tuesdayLegs(phase);
+  const legs = heavyLegs(phase);
 
   return withDates(weekStart, [
     {
@@ -223,24 +224,27 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
       ],
     },
     {
-      label: phase === "cut" ? "EASY RUN + LIGHT LEGS" : phase === "taper2" ? "MARATHON PACE + CALVES" : "QUALITY RUN + LEGS", focus: phaseName, runTitle: QUALITY[phase],
+      label: phase === "cut" ? "EASY RUN + STRIDES" : isThreshold ? "THRESHOLD RUN" : "MARATHON PACE RUN", focus: phaseName, runTitle: QUALITY[phase],
       note: easeIn
-        ? "If your back tightens on the fast reps, finish the run easy. Keep Romanian deadlifts at 60 kg or less for now."
-        : "Warm up properly, run the session, then legs later in the day. Turn the reps into easy running if your back tightens.",
+        ? "If your back tightens on the fast reps, finish the run easy. No gym today."
+        : phase === "cut" ? "Easy running with a few quick strides. No gym today."
+        : "Warm up properly and put everything into the run. No gym today. Turn the reps into easy running if your back tightens.",
       tasks: [
         prep("tue-warmup", "10 MIN WARM-UP", phase === "cut" || phase === "taper2" ? "Easy jog · leg swings · hip circles" : "Easy jog · leg swings · 2 calf holds · 1 wall sit"),
         ...drills("tue", "plyo", plyos),
         run("tue-intervals", QUALITY[phase], `${km.tue} KM total · ${paceDetail}`, km.tue),
         stretch("tue-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL),
-        ...legs,
       ],
     },
     {
-      label: "EASY RUN + BACK", focus: phaseName, runTitle: `${km.wed} KM EASY`,
-      note: "Keep it slow enough to talk. Back work straight after, while you are warm.",
+      label: phase === "cut" ? "EASY RUN + LIGHT LEGS" : phase === "taper2" ? "EASY RUN + CALVES" : "EASY RUN + LEGS", focus: phaseName, runTitle: `${km.wed} KM EASY`,
+      note: easeIn
+        ? "Keep the run slow enough to talk, then legs. Romanian deadlifts at 60 kg or less for now."
+        : "Keep the run slow enough to talk, then legs. Run first or leave a few hours between them.",
       tasks: [
         run("wed-run", `${km.wed} KM EASY`, EASY, km.wed),
         stretch("wed-stretch", "15 MIN POST-RUN STRETCH", STRETCH_DETAIL),
+        ...legs,
         ...backWork("wed", phase),
       ],
     },
@@ -280,7 +284,7 @@ function buildWeek(weekStart: string, spec: WeekSpec): TrainingDay[] {
     },
     {
       label: phase === "base" || phase === "build" || phase === "cut" ? "SINGLE-LEG + BACK" : "STABILITY + BACK", focus: phaseName,
-      note: "No running today. Slow, controlled reps, and lighter than Tuesday.",
+      note: "No running today. Slow, controlled reps, and lighter than Wednesday.",
       tasks: [
         ...(sundayPlyos ? drills("sun", "plyo", plyos) : []),
         ...sundaySession(phase),

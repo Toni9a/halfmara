@@ -76,7 +76,7 @@ Relevant files:
 ## London Marathon block (28 December 2026 to 25 April 2027)
 
 - `lib/marathon-plan.ts` holds the weekly distances, daily sessions and progressions. `getTrainingWeek` picks it up by week key, then returns to the normal programme after race week.
-- Tasks carry a `group` (prep, run, gym, back, stretch) and runs carry a planned `km`. Tuesday is the heavy leg day in these weeks, so use `getStrengthSessionId` rather than assuming Wednesday.
+- Tasks carry a `group` (prep, run, gym, back, stretch) and runs carry a planned `km`. Heavy legs are on Wednesday after the easy run. toni does not want legs on the same day as the hard run (Tuesday).
 - `app/today-panel.tsx` replaces the intro during the block. `app/task-checklist.tsx` is the grouped tick list shared with the day view.
 - Task titles and details appear on public profiles, so keep them to the exercise itself.
 - Isometric holds (`<day>-iso-*`, plus `<day>-sideplank`) and plyometric drills (`<day>-plyo-*`) are logged per set in `weights` as `<taskId>:set-N` in the task's `log.unit` (sec, reps or m), with an optional held weight at `<taskId>:load`. Weighted sets can carry reps at `<weightKey>:set-N:reps`. Anything that reads `weights` as loads must skip `isSetExtraKey` and `isDrillKey`.

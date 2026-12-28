@@ -293,7 +293,7 @@ function buildPublicPlan(row: {
   }
 
   const publicDays = days.map((day) => {
-    const extras = additions[getStrengthSessionId(weekStart, day.day) ?? ""] ?? [];
+    const extras = additions[getStrengthSessionId(day.day) ?? ""] ?? [];
     return {
       day: day.day,
       short: day.short,
