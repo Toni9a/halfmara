@@ -7,18 +7,27 @@ import type { AdditionalExercises } from "@/lib/exercise-library";
 import type { RoutineOverrides } from "@/lib/routine-ai";
 import { TRAINING_DAYS } from "@/lib/routine-ai";
 import { recoverCompletedStrengthExercises } from "@/lib/strength-progress";
+import { canReopenWeek } from "@/lib/training-plan";
 import { getWeekKey } from "@/lib/week-key";
 import { stampWeightLoggedAt } from "@/lib/weight-logged-at";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+/** This week, or an earlier marathon week the planner asked for. Null when it may not be opened. */
+function resolveWeek(request: Request) {
+  const currentWeek = getWeekKey();
+  const requested = new URL(request.url).searchParams.get("week") ?? currentWeek;
+  return requested === currentWeek || canReopenWeek(requested, currentWeek) ? requested : null;
+}
+
+export async function GET(request: Request) {
   const user = await getCurrentUser();
   if (!user) return unauthorized();
 
+  const weekStart = resolveWeek(request);
+  if (!weekStart) return NextResponse.json({ error: "That week cannot be opened" }, { status: 400 });
   await ensureDatabaseSchema();
-  const weekStart = getWeekKey();
 
   const [currentRows, historyRows] = await Promise.all([
     getDb()
@@ -104,9 +113,10 @@ export async function POST(request: Request) {
     );
   }
 
+  const weekStart = resolveWeek(request);
+  if (!weekStart) return NextResponse.json({ error: "That week cannot be changed" }, { status: 400 });
   await ensureDatabaseSchema();
   const updatedAt = new Date(body.updatedAt);
-  const weekStart = getWeekKey();
   const weights = body.weights ?? {};
   const exerciseSelections = body.exerciseSelections ?? {};
   const additionalExercises = body.additionalExercises ?? {};

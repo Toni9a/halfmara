@@ -16,7 +16,7 @@ import WeightSessionDashboard, {
 import HealthSyncPanel from "./health-sync-panel";
 import RoutineAssistant from "./routine-assistant";
 import ProfileSharing from "./profile-sharing";
-import { getLocalDate, getWeekKey } from "@/lib/week-key";
+import { getLocalDate, getWeekKey, shiftWeekKey } from "@/lib/week-key";
 import {
   type AdditionalExercise,
   type AdditionalExercises,
@@ -34,6 +34,7 @@ import { getDrillSetKeys } from "@/lib/drill-log";
 import { parseWidgetTicks, withoutWidgetTicks } from "@/lib/widget-ticks";
 import { getMarathonWeekInfo } from "@/lib/marathon-plan";
 import {
+  canReopenWeek,
   getRunSessionsForWeek,
   getStrengthSessionId,
   getTrainingWeek,
@@ -48,8 +49,35 @@ import {
 const LEGACY_NOTES_STORAGE_KEY = "full-week-v2-notes";
 const LEGACY_OWNER_STORAGE_KEY = "full-week-v3-legacy-owner";
 
+type OpenDay = { weekKey: string; day: string };
+
+/** Shows this week, or an earlier week reopened to finish a day. The key gives each week its own state. */
 export default function Planner({ user }: { user: AuthUser }) {
-  const [activeDay, setActiveDay] = useState<string | null>(null);
+  const [currentWeek] = useState(() => getWeekKey());
+  const [open, setOpen] = useState<OpenDay | null>(null);
+  const weekKey = open?.weekKey ?? currentWeek;
+  return (
+    <WeekPlanner
+      key={weekKey}
+      user={user}
+      weekKey={weekKey}
+      currentWeek={currentWeek}
+      initialDay={open?.day ?? null}
+      onOpenWeek={setOpen}
+    />
+  );
+}
+
+function WeekPlanner({ user, weekKey, currentWeek, initialDay, onOpenWeek }: {
+  user: AuthUser;
+  weekKey: string;
+  currentWeek: string;
+  initialDay: string | null;
+  onOpenWeek: (open: OpenDay | null) => void;
+}) {
+  const pastWeek = weekKey !== currentWeek;
+  const [activeDay, setActiveDay] = useState<string | null>(initialDay);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [completed, setCompleted] = useState<Record<string, boolean>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [weights, setWeights] = useState<Record<string, string>>({});
@@ -67,7 +95,6 @@ export default function Planner({ user }: { user: AuthUser }) {
   const [shoeImage, setShoeImage] = useState(DEFAULT_SHOE);
   const [shoeTone, setShoeTone] = useState<ShoeTone>("original");
   const [shoeLoaded, setShoeLoaded] = useState(false);
-  const weekKey = getWeekKey();
   const week = getTrainingWeek(weekKey);
   const taperWeek = isTaperWeek(weekKey);
   const marathonWeek = isMarathonWeek(weekKey);
@@ -86,9 +113,8 @@ export default function Planner({ user }: { user: AuthUser }) {
   const shoeToneStorageKey = `full-week-v3-${user.id}-shoe-tone`;
 
   useEffect(() => {
-    const loadedWeekKey = weekKey;
     const checkForNewWeek = () => {
-      if (getWeekKey() !== loadedWeekKey) window.location.reload();
+      if (getWeekKey() !== currentWeek) window.location.reload();
       else setTodayDate(getLocalDate());
     };
     const interval = window.setInterval(checkForNewWeek, 60_000);
@@ -98,7 +124,7 @@ export default function Planner({ user }: { user: AuthUser }) {
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", checkForNewWeek);
     };
-  }, [weekKey]);
+  }, [currentWeek]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -157,7 +183,7 @@ export default function Planner({ user }: { user: AuthUser }) {
       localUpdatedAt: number,
     ) => {
       try {
-        const response = await fetch("/api/progress", {
+        const response = await fetch(`/api/progress?week=${weekKey}`, {
           signal: controller.signal,
         });
 
@@ -188,9 +214,12 @@ export default function Planner({ user }: { user: AuthUser }) {
 
         if (response.ok || response.status === 404) {
           setSyncReady(true);
+        } else {
+          setLoadFailed(true);
         }
       } catch (error) {
         if (!(error instanceof DOMException && error.name === "AbortError")) {
+          setLoadFailed(true);
           console.info("Database sync is unavailable; using browser storage.");
         }
       }
@@ -198,7 +227,7 @@ export default function Planner({ user }: { user: AuthUser }) {
 
     try {
       const legacyOwner = localStorage.getItem(LEGACY_OWNER_STORAGE_KEY);
-      const canImportLegacyNotes = !legacyOwner || legacyOwner === user.id;
+      const canImportLegacyNotes = !pastWeek && (!legacyOwner || legacyOwner === user.id);
       const localCompleted = JSON.parse(
         localStorage.getItem(completedStorageKey) || "{}",
       ) as Record<string, boolean>;
@@ -234,7 +263,8 @@ export default function Planner({ user }: { user: AuthUser }) {
         Object.keys(localRoutineOverrides.replacements ?? {}).length > 0 ||
         Object.keys(localRoutineOverrides.prescriptions ?? {}).length > 0;
       const localUpdatedAt =
-        storedUpdatedAt || (hasLocalData || hasRoutineOverrides ? Date.now() : 0);
+        // An earlier week without a saved time must never count as newer than the database.
+        storedUpdatedAt || (!pastWeek && (hasLocalData || hasRoutineOverrides) ? Date.now() : 0);
 
       setCompleted(localCompleted);
       setNotes(localNotes);
@@ -264,10 +294,12 @@ export default function Planner({ user }: { user: AuthUser }) {
     completedStorageKey,
     additionalExercisesStorageKey,
     notesStorageKey,
+    pastWeek,
     routineOverridesStorageKey,
     selectionsStorageKey,
     updatedAtStorageKey,
     user.id,
+    weekKey,
     weightsStorageKey,
   ]);
 
@@ -332,7 +364,7 @@ export default function Planner({ user }: { user: AuthUser }) {
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
-      void fetch("/api/progress", {
+      void fetch(`/api/progress?week=${weekKey}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -365,6 +397,7 @@ export default function Planner({ user }: { user: AuthUser }) {
     routineOverrides,
     syncReady,
     updatedAt,
+    weekKey,
     weights,
   ]);
 
@@ -500,7 +533,46 @@ export default function Planner({ user }: { user: AuthUser }) {
     additionalExercises[getStrengthSessionId(day.day) ?? ""] ?? [];
   const today = marathonWeek ? effectiveWeek.find((day) => day.date === todayDate) : undefined;
 
+  /** Saves at once, because switching week cancels the delayed save. */
+  const openWeek = (open: OpenDay | null) => {
+    if (loaded && syncReady && updatedAt > 0) {
+      void fetch(`/api/progress?week=${weekKey}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ completed, notes, weights, exerciseSelections, additionalExercises, routineOverrides, updatedAt }),
+        keepalive: true,
+      }).catch(() => console.info("Database sync is unavailable; progress remains saved locally."));
+    }
+    onOpenWeek(open);
+    window.scrollTo({ top: 0 });
+  };
+  /** Opens the day before or after, crossing into the neighbouring week. Undefined when there is none. */
+  const stepFrom = (day: Day, direction: 1 | -1): (() => void) | undefined => {
+    const next = effectiveWeek[effectiveWeek.findIndex((item) => item.day === day.day) + direction];
+    if (next) {
+      return () => {
+        setActiveDay(next.day);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    }
+    const otherWeek = shiftWeekKey(weekKey, direction);
+    if (otherWeek !== currentWeek && !canReopenWeek(otherWeek, currentWeek)) return undefined;
+    return () => openWeek({ weekKey: otherWeek, day: direction < 0 ? "SUNDAY" : "MONDAY" });
+  };
+  const previousOf = (day: Day) => {
+    const onOpen = stepFrom(day, -1);
+    if (!onOpen) return undefined;
+    const previous = effectiveWeek[effectiveWeek.findIndex((item) => item.day === day.day) - 1];
+    if (!previous) return { name: "SUNDAY", onOpen };
+    const ids = [...previous.tasks.filter((task) => !task.optional), ...extrasFor(previous)].map((item) => item.id);
+    return { name: previous.day, left: ids.filter((id) => !completed[id]).length, onOpen };
+  };
+
   const closeDetail = () => {
+    if (pastWeek) {
+      openWeek(null);
+      return;
+    }
     setActiveDay(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -559,7 +631,14 @@ export default function Planner({ user }: { user: AuthUser }) {
       </header>
       {widgetNotice ? <p className="widget-notice" role="status">{widgetNotice}</p> : null}
 
-      {!active ? (
+      {pastWeek && !syncReady ? (
+        <section className="detail-view">
+          <button className="back-button" onClick={closeDetail}>← TODAY</button>
+          <p className="week-loading" role="status">
+            {loadFailed ? "That day could not be loaded, so nothing was changed. Check your connection and try again." : "Loading that day…"}
+          </p>
+        </section>
+      ) : !active ? (
         <section className="overview">
           {today && marathonInfo ? (
             <TodayPanel
@@ -580,6 +659,7 @@ export default function Planner({ user }: { user: AuthUser }) {
               weightHistory={weightHistory}
               onLog={logDrill}
               workout={workoutFor(today)}
+              previous={previousOf(today)}
               onOpenDay={(day) => {
                 setActiveDay(day);
                 window.scrollTo({ top: 0, behavior: "smooth" });
@@ -780,6 +860,8 @@ export default function Planner({ user }: { user: AuthUser }) {
           extras={extrasFor(active)}
           note={notes[active.day] || ""}
           onBack={closeDetail}
+          backLabel={pastWeek || today ? "TODAY" : "WEEK OVERVIEW"}
+          todayDate={todayDate}
           onComplete={toggleTask}
           onAlternate={alternateTask}
           weights={weights}
@@ -790,12 +872,8 @@ export default function Planner({ user }: { user: AuthUser }) {
             setNotes((current) => ({ ...current, [active.day]: value }));
             setUpdatedAt(Date.now());
           }}
-          onNavigate={(direction) => {
-            const index = effectiveWeek.findIndex((day) => day.day === active.day);
-            const next = (index + direction + effectiveWeek.length) % effectiveWeek.length;
-            setActiveDay(effectiveWeek[next].day);
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
+          onPrevious={stepFrom(active, -1)}
+          onNext={stepFrom(active, 1)}
         />
       )}
     </main>
@@ -809,6 +887,8 @@ function DayDetail({
   extras,
   note,
   onBack,
+  backLabel,
+  todayDate,
   onComplete,
   onAlternate,
   weights,
@@ -816,7 +896,8 @@ function DayDetail({
   onLog,
   workout,
   onNote,
-  onNavigate,
+  onPrevious,
+  onNext,
 }: {
   day: Day;
   completed: Record<string, boolean>;
@@ -824,6 +905,8 @@ function DayDetail({
   extras: AdditionalExercise[];
   note: string;
   onBack: () => void;
+  backLabel: string;
+  todayDate: string;
   onComplete: (key: string) => void;
   onAlternate: (taskId: string) => void;
   weights: Record<string, string>;
@@ -831,7 +914,8 @@ function DayDetail({
   onLog: (task: Task, key: string, value: string) => void;
   workout?: Workout;
   onNote: (value: string) => void;
-  onNavigate: (direction: number) => void;
+  onPrevious?: () => void;
+  onNext?: () => void;
 }) {
   const done = [
     ...day.tasks.map((task) => task.id),
@@ -842,9 +926,9 @@ function DayDetail({
 
   return (
     <section className="detail-view">
-      <button className="back-button" onClick={onBack}>← WEEK OVERVIEW</button>
+      <button className="back-button" onClick={onBack}>← {backLabel}</button>
       <div className="detail-title">
-        <p>{day.focus}</p>
+        <p>{day.date ? `${day.date === previousDate(todayDate) ? "YESTERDAY · " : ""}${formatPlanDate(day.date)}` : day.focus}</p>
         <h1>{day.day}</h1>
         <span className="type-pill">{day.label}</span>
         <p className="detail-rule">{day.note}</p>
@@ -890,12 +974,18 @@ function DayDetail({
       </div>
 
       <div className="detail-footer">
-        <button onClick={() => onNavigate(-1)}>← PREVIOUS</button>
+        <button onClick={onPrevious} disabled={!onPrevious}>← PREVIOUS</button>
         <span>{dayComplete ? "DAY COMPLETE" : `${done}/${taskCount} COMPLETE`}</span>
-        <button onClick={() => onNavigate(1)}>NEXT →</button>
+        <button onClick={onNext} disabled={!onNext}>NEXT →</button>
       </div>
     </section>
   );
+}
+
+function previousDate(localDate: string) {
+  const date = new Date(`${localDate}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
 }
 
 function formatPlanDate(date?: string) {

@@ -27,6 +27,7 @@ export default function TodayPanel({
   weightHistory,
   onLog,
   workout,
+  previous,
 }: {
   day: TrainingDay;
   week: TrainingDay[];
@@ -43,6 +44,7 @@ export default function TodayPanel({
   weightHistory: Array<{ weekStart: string; weights: Record<string, string> }>;
   onLog: (task: TrainingTask, key: string, value: string) => void;
   workout?: Workout;
+  previous?: { name: string; left?: number; onOpen: () => void };
 }) {
   const run = day.tasks.find((task) => task.category === "run");
   const ids = [...day.tasks.map((task) => task.id), ...extras.map((exercise) => exercise.id)];
@@ -61,6 +63,11 @@ export default function TodayPanel({
   return (
     <section className="today" aria-labelledby="today-title">
       <div className="today-hero">
+        {previous ? (
+          <button type="button" className="today-previous" onClick={previous.onOpen}>
+            ← {previous.name}{previous.left === undefined ? "" : previous.left ? ` · ${previous.left} LEFT` : " · DONE"}
+          </button>
+        ) : null}
         <p className="eyebrow">{dateLabel}</p>
         <h1 id="today-title">{run ? day.runTitle ?? run.title : day.label}</h1>
         <p className="today-note">{day.note}</p>

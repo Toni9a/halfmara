@@ -48,3 +48,10 @@ export function getWeekKeyFromLocalDate(localDate: string) {
   date.setUTCDate(date.getUTCDate() - daysSinceMonday);
   return date.toISOString().slice(0, 10);
 }
+
+/** The Monday a number of weeks before (negative) or after a week key. */
+export function shiftWeekKey(weekKey: string, weeks: number) {
+  const date = new Date(`${weekKey}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + weeks * 7);
+  return date.toISOString().slice(0, 10);
+}

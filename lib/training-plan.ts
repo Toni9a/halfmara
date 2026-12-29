@@ -293,6 +293,11 @@ export function isMarathonWeek(weekStart: string) {
   return Boolean(MARATHON_WEEKS[weekStart]);
 }
 
+/** Past weeks of the marathon block can be reopened and finished. Future weeks cannot. */
+export function canReopenWeek(weekStart: string, currentWeek: string) {
+  return weekStart < currentWeek && isMarathonWeek(weekStart);
+}
+
 /** In consecutive order, so a day can show the same group twice if the plan needs it. */
 export function groupTasks(tasks: TrainingTask[]) {
   const groups: Array<{ group?: TaskGroup; tasks: TrainingTask[] }> = [];
