@@ -20,8 +20,8 @@ type Phase = "base" | "build" | "spec" | "peak" | "cut" | "taper" | "taper2" | "
 type WeekSpec = { phase: Phase; km: number; longKm: number; thuKm?: number; tuneUp?: boolean; longEasy?: boolean; tue?: [title: string, km: number] };
 
 const WEEKS: Record<string, WeekSpec> = {
-  "2026-12-28": { phase: "base", km: 42, longKm: 16 },
-  "2027-01-04": { phase: "base", km: 46, longKm: 18 },
+  "2026-12-28": { phase: "base", km: 36, longKm: 10 },
+  "2027-01-04": { phase: "base", km: 46, longKm: 18, tue: ["10 KM EASY", 10] },
   "2027-01-11": { phase: "cut", km: 40, longKm: 14 },
   "2027-01-18": { phase: "build", km: 52, longKm: 22, tue: ["THRESHOLD 3 × 10 MIN", 11] },
   "2027-01-25": { phase: "build", km: 56, longKm: 24, tue: ["THRESHOLD 3 × 10 MIN", 11] },
@@ -300,8 +300,45 @@ function withDates(weekStart: string, days: Array<Omit<TrainingDay, "day" | "sho
   });
 }
 
+type DayChange = Partial<Pick<TrainingDay, "label" | "note" | "runTitle">> & {
+  drop?: string[];
+  details?: Record<string, string>;
+  add?: TrainingTask[];
+};
+
+const NO_LOADED_BACK: DayChange = {
+  label: "UPPER BODY + CORE",
+  note: "No running today. Lighter upper body, then core and holds. Stop any exercise that does not feel right.",
+  drop: ["thu-backext", "thu-carry"],
+};
+
+/** Changes to single days, agreed with toni on 31 December 2026: an easier week, then deadlifts return light. */
+const DAY_CHANGES: Record<string, DayChange> = {
+  "2026-12-31": NO_LOADED_BACK,
+  "2027-01-01": { label: "EASY RUN", runTitle: "7 KM EASY", note: "Easy all the way, no strides. Rest instead if a gentle jog does not feel right.", drop: ["fri-football"], details: { "fri-run": EASY } },
+  "2027-01-02": { note: "Shorter on purpose. Run only if Friday felt good. You can go up to 12 KM if it is all smooth." },
+  "2027-01-05": { label: "EASY RUN", note: "Easy running in place of the threshold session. No gym today.", drop: ["tue-plyo-pogo", "tue-plyo-askip", "tue-plyo-ankle", "tue-plyo-stepoff"], details: { "tue-warmup": "Easy jog · leg swings · hip circles", "tue-intervals": EASY } },
+  "2027-01-06": { note: "Two sessions: easy run early, legs at least 6 hours later. Keep the weights light and leave out anything that does not feel right.", drop: ["wed-rdl"], details: { "wed-goblet": "3 × 10 · light" }, add: [back("wed-bridge", "GLUTE BRIDGE", "3 × 12 · bodyweight")] },
+  "2027-01-07": NO_LOADED_BACK,
+  "2027-01-13": { details: { "wed-rdl": "2 × 8 · start with no weight" } },
+};
+
+function applyChange(day: TrainingDay): TrainingDay {
+  const change = DAY_CHANGES[day.date ?? ""];
+  if (!change) return day;
+  const { drop = [], details = {}, add = [], ...text } = change;
+  const tasks = day.tasks
+    .filter((task) => !drop.includes(task.id))
+    .map((task) => ({
+      ...task,
+      title: task.category === "run" && text.runTitle ? text.runTitle : task.title,
+      detail: details[task.id] ?? task.detail,
+    }));
+  return { ...day, ...text, tasks: [...tasks, ...add] };
+}
+
 export const MARATHON_WEEKS: Record<string, TrainingDay[]> = Object.fromEntries(
-  Object.entries(WEEKS).map(([weekStart, spec]) => [weekStart, buildWeek(weekStart, spec)]),
+  Object.entries(WEEKS).map(([weekStart, spec]) => [weekStart, buildWeek(weekStart, spec).map(applyChange)]),
 );
 
 export function getMarathonWeekInfo(weekStart: string) {
