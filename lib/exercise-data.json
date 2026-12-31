@@ -1103,5 +1103,34 @@
       "Walk slowly with short, even steps for the set distance.",
       "Swap hands and repeat."
     ]
+  },
+  {
+    "id": "tib-raise",
+    "name": "seated bench tibialis raise",
+    "equipment": "dumbbell",
+    "target": "shins",
+    "muscles": [
+      "ankles"
+    ],
+    "steps": [
+      "Sit on a bench with your heels on the floor and the weight held securely on your feet.",
+      "Keep your heels down and pull your toes up towards your shins.",
+      "Pause at the top, then lower your toes slowly."
+    ]
+  },
+  {
+    "id": "bench-hip-raise",
+    "name": "single-leg bench hip raise",
+    "equipment": "body weight",
+    "target": "glutes",
+    "muscles": [
+      "quadriceps",
+      "hamstrings"
+    ],
+    "steps": [
+      "Put one foot on the bench seat and rest the other foot on a box behind you.",
+      "Lower your hips with control, keeping your front foot flat.",
+      "Push through your front foot to lift your hips, then repeat before you switch sides."
+    ]
   }
 ]

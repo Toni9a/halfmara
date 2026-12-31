@@ -128,21 +128,23 @@ function drills(day: string, group: "plyo" | "iso", list: Drill[] = []): Trainin
 
 /** Leg task IDs keep their "wed-" prefix so logged weights and swaps carry over. */
 function heavyLegs(phase: Phase): TrainingTask[] {
-  const legs = (squat: string, rdl: string, split: string, calf: string, bent: string, tibs: string) => [
+  const legs = (squat: string, rdl: string, split: string, calf: string, bent: string, tibs: string, tibRaise = "", hipRaise = "") => [
     squat && lift("wed-goblet", "DUMBBELL GOBLET SQUAT", squat),
     rdl && lift("wed-rdl", "DUMBBELL ROMANIAN DEADLIFT", rdl),
     split && lift("wed-split", "DUMBBELL SINGLE-LEG SPLIT SQUAT", split),
     calf && lift("wed-calves", "STANDING CALF RAISE", calf),
     bent && lift("tue-calves-bent", "SEATED CALF RAISE", bent),
     tibs && lift("wed-tibs", "REVERSE CALF RAISE", tibs),
+    tibRaise && lift("wed-tibraise", "SEATED BENCH TIBIALIS RAISE", tibRaise),
+    hipRaise && lift("wed-hipraise", "SINGLE-LEG BENCH HIP RAISE", hipRaise),
   ].filter((task): task is TrainingTask => Boolean(task));
 
   switch (phase) {
-    case "base": return legs("4 × 8", "4 × 8", "3 × 10 each side", "3 × 15", "3 × 15", "3 × 15");
-    case "build": return legs("4 × 6", "4 × 6", "3 × 8 each side", "3 × 12", "3 × 12", "3 × 15");
-    case "spec": return legs("3 × 6", "3 × 6", "2 × 8 each side", "3 × 12", "", "2 × 15");
-    case "peak": return legs("2 × 6", "2 × 6", "", "3 × 12", "", "2 × 15");
-    case "cut": return legs("2 × 8", "2 × 8", "", "2 × 15", "2 × 15", "2 × 15");
+    case "base": return legs("4 × 8", "4 × 8", "3 × 10 each side", "3 × 15", "3 × 15", "3 × 15", "3 × 15", "4 × 12 each side");
+    case "build": return legs("4 × 6", "4 × 6", "3 × 8 each side", "3 × 12", "3 × 12", "3 × 15", "3 × 15", "4 × 12 each side");
+    case "spec": return legs("3 × 6", "3 × 6", "2 × 8 each side", "3 × 12", "", "2 × 15", "2 × 15", "3 × 12 each side");
+    case "peak": return legs("2 × 6", "2 × 6", "", "3 × 12", "", "2 × 15", "2 × 15", "2 × 12 each side");
+    case "cut": return legs("2 × 8", "2 × 8", "", "2 × 15", "2 × 15", "2 × 15", "2 × 15", "2 × 12 each side");
     case "taper": return legs("2 × 5 · light", "", "", "2 × 12", "", "2 × 15");
     case "taper2": return legs("", "", "", "2 × 15", "", "2 × 15");
     default: return [];

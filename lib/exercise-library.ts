@@ -66,6 +66,8 @@ export const EXERCISE_OPTIONS: Record<string, string[]> = {
   "thu-backext": ["0489", "0573"],
   "thu-carry": ["2133"],
   "wed-tibs": ["0763", "1000", "1396"],
+  "wed-tibraise": ["tib-raise"],
+  "wed-hipraise": ["bench-hip-raise"],
   "thu-push": ["0314", "0047", "0662", "smith-incline"],
   "thu-pull": ["2330", "0652", "0017"],
   "thu-arms": ["0334", "0178", "0380"],
@@ -116,7 +118,7 @@ export function getWeightKey(taskId: string, exerciseId: string) {
     : `${taskId}:${exerciseId}`;
 }
 
-const REPS_TASK_IDS = new Set(["mon-accessory", "mon-core"]);
+const REPS_TASK_IDS = new Set(["mon-accessory", "mon-core", "wed-hipraise"]);
 
 export function getExerciseMetric(taskId: string): ExerciseMetric {
   return REPS_TASK_IDS.has(taskId) ? "reps" : "kg";
