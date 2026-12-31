@@ -14,6 +14,25 @@ type DataAccessState = {
   gymLogEnabled: boolean;
 };
 
+/** Some browsers refuse the clipboard API, so fall back to copying a hidden selection. */
+async function copyPrivately(value: string) {
+  try {
+    await navigator.clipboard.writeText(value);
+    return;
+  } catch {
+    const field = document.createElement("textarea");
+    field.value = value;
+    field.readOnly = true;
+    field.style.cssText = "position:fixed;top:0;opacity:0";
+    document.body.append(field);
+    field.focus();
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    if (!copied) throw new Error("Copy was blocked");
+  }
+}
+
 export default function ProfileSharing() {
   const [open, setOpen] = useState(false);
   const [sharing, setSharing] = useState<SharingState | null>(null);
@@ -22,8 +41,8 @@ export default function ProfileSharing() {
   const [dataLink, setDataLink] = useState<string | null>(null);
   const [connectorToken, setConnectorToken] = useState<string | null>(null);
   const [gymLogKey, setGymLogKey] = useState<string | null>(null);
-  const [gymLogStatus, setGymLogStatus] = useState<"idle" | "saving" | "error" | "copied">("idle");
-  const [dataStatus, setDataStatus] = useState<"idle" | "saving" | "error" | "copied">("idle");
+  const [gymLogStatus, setGymLogStatus] = useState<"idle" | "saving" | "error" | "copied" | "copy-error">("idle");
+  const [dataStatus, setDataStatus] = useState<"idle" | "saving" | "error" | "copied" | "copy-error">("idle");
 
   async function openPanel() {
     setOpen(true);
@@ -103,10 +122,10 @@ export default function ProfileSharing() {
   async function copyGymLogKey() {
     if (!gymLogKey) return;
     try {
-      await navigator.clipboard.writeText(gymLogKey);
+      await copyPrivately(gymLogKey);
       setGymLogStatus("copied");
     } catch {
-      setGymLogStatus("error");
+      setGymLogStatus("copy-error");
     }
   }
 
@@ -310,6 +329,9 @@ export default function ProfileSharing() {
                     </button>
                   ) : null}
                 </div>
+                {gymLogStatus === "copy-error" ? (
+                  <p className="profile-share-error">Your browser blocked the copy. Open this page in Chrome or Safari and replace the key there.</p>
+                ) : null}
                 {gymLogStatus === "error" ? (
                   <p className="profile-share-error">Could not update the gym log key. Please try again.</p>
                 ) : null}
