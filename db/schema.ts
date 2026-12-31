@@ -144,7 +144,7 @@ export const chatgptDataTokens = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     tokenHash: text("token_hash").notNull(),
-    purpose: text("purpose").$type<"link" | "mcp">().notNull().default("link"),
+    purpose: text("purpose").$type<"link" | "mcp" | "log">().notNull().default("link"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

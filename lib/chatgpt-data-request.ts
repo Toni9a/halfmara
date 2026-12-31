@@ -18,7 +18,7 @@ const SECTIONS = new Set<ChatgptDataFilters["section"]>([
 
 export async function readChatgptData(request: Request, token: string, viaLink = false) {
   const identity = await authenticateChatgptDataToken(token, viaLink ? "link" : undefined);
-  if (!identity) return notFound();
+  if (!identity || identity.purpose === "log") return notFound();
 
   const url = new URL(request.url);
   const parsed = parseFilters(url.searchParams);

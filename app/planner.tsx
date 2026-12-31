@@ -209,6 +209,9 @@ function WeekPlanner({ user, weekKey, currentWeek, initialDay, onOpenWeek }: {
             setAdditionalExercises(remote.additionalExercises ?? {});
             setRoutineOverrides(remote.routineOverrides ?? EMPTY_ROUTINE_OVERRIDES);
             setUpdatedAt(remote.updatedAt);
+          } else {
+            // Sets added elsewhere that this browser has not seen yet.
+            setWeights((current) => ({ ...remote.weights, ...current }));
           }
         }
 

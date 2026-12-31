@@ -5,7 +5,8 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { ensureDatabaseSchema, getDb } from "@/db";
 import { chatgptDataTokens } from "@/db/schema";
 
-type TokenPurpose = "link" | "mcp";
+/** "link" and "mcp" keys only read. A "log" key only adds gym sets and reads nothing else. */
+export type TokenPurpose = "link" | "mcp" | "log";
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");

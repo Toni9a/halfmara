@@ -1,4 +1,4 @@
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { ensureDatabaseSchema, getDb } from "@/db";
 import { weeklyProgress } from "@/db/schema";
@@ -157,8 +157,10 @@ export async function POST(request: Request) {
       set: {
         completed: body.completed,
         notes: body.notes,
-        weights,
-        weightLoggedAt,
+        // The planner clears a set by saving it empty, so a key it leaves out is one it has not
+        // seen yet, such as a set added through the gym log. Keep those.
+        weights: sql`${weeklyProgress.weights} || excluded.weights`,
+        weightLoggedAt: sql`(${weeklyProgress.weightLoggedAt} - array(select jsonb_object_keys(excluded.weights))) || excluded.weight_logged_at`,
         exerciseSelections,
         additionalExercises,
         routineOverrides,

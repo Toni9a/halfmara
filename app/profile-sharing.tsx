@@ -11,6 +11,7 @@ type SharingState = {
 type DataAccessState = {
   enabled: boolean;
   connectorEnabled: boolean;
+  gymLogEnabled: boolean;
 };
 
 export default function ProfileSharing() {
@@ -20,6 +21,8 @@ export default function ProfileSharing() {
   const [dataAccess, setDataAccess] = useState<DataAccessState | null>(null);
   const [dataLink, setDataLink] = useState<string | null>(null);
   const [connectorToken, setConnectorToken] = useState<string | null>(null);
+  const [gymLogKey, setGymLogKey] = useState<string | null>(null);
+  const [gymLogStatus, setGymLogStatus] = useState<"idle" | "saving" | "error" | "copied">("idle");
   const [dataStatus, setDataStatus] = useState<"idle" | "saving" | "error" | "copied">("idle");
 
   async function openPanel() {
@@ -48,7 +51,7 @@ export default function ProfileSharing() {
       const response = await fetch("/api/chatgpt-data/access", { method: "POST" });
       if (!response.ok) throw new Error("Could not create data link");
       const result = await response.json() as { enabled: boolean; path: string };
-      setDataAccess((current) => ({ enabled: result.enabled, connectorEnabled: current?.connectorEnabled ?? false }));
+      setDataAccess((current) => ({ enabled: result.enabled, connectorEnabled: current?.connectorEnabled ?? false, gymLogEnabled: current?.gymLogEnabled ?? false }));
       setDataLink(`${window.location.origin}${result.path}`);
       setDataStatus("idle");
     } catch {
@@ -61,7 +64,7 @@ export default function ProfileSharing() {
     try {
       const response = await fetch("/api/chatgpt-data/access", { method: "DELETE" });
       if (!response.ok) throw new Error("Could not revoke data link");
-      setDataAccess((current) => ({ enabled: false, connectorEnabled: current?.connectorEnabled ?? false }));
+      setDataAccess((current) => ({ enabled: false, connectorEnabled: current?.connectorEnabled ?? false, gymLogEnabled: current?.gymLogEnabled ?? false }));
       setDataLink(null);
       setDataStatus("idle");
     } catch {
@@ -76,10 +79,34 @@ export default function ProfileSharing() {
       if (!response.ok) throw new Error("Could not update connector access");
       const token = method === "POST" ? (await response.json() as { token: string }).token : null;
       setConnectorToken(token);
-      setDataAccess((current) => ({ enabled: current?.enabled ?? false, connectorEnabled: token !== null }));
+      setDataAccess((current) => ({ enabled: current?.enabled ?? false, connectorEnabled: token !== null, gymLogEnabled: current?.gymLogEnabled ?? false }));
       setDataStatus("idle");
     } catch {
       setDataStatus("error");
+    }
+  }
+
+  async function updateGymLogAccess(method: "POST" | "DELETE") {
+    setGymLogStatus("saving");
+    try {
+      const response = await fetch("/api/chatgpt-data/access?purpose=log", { method });
+      if (!response.ok) throw new Error("Could not update gym log access");
+      const key = method === "POST" ? (await response.json() as { token: string }).token : null;
+      setGymLogKey(key);
+      setDataAccess((current) => current && { ...current, gymLogEnabled: key !== null });
+      setGymLogStatus("idle");
+    } catch {
+      setGymLogStatus("error");
+    }
+  }
+
+  async function copyGymLogKey() {
+    if (!gymLogKey) return;
+    try {
+      await navigator.clipboard.writeText(gymLogKey);
+      setGymLogStatus("copied");
+    } catch {
+      setGymLogStatus("error");
     }
   }
 
@@ -249,6 +276,45 @@ export default function ProfileSharing() {
                 <p className="profile-share-error">Could not update ChatGPT access. Please try again.</p>
               ) : null}
             </div>
+            {dataAccess ? (
+              <div className="chatgpt-data-share">
+                <p className="eyebrow">GYM LOG KEY</p>
+                <h3>LET CLAUDE ADD YOUR SETS.</h3>
+                <p>
+                  This key can only add gym sets from the last 7 days. It cannot read your data,
+                  or change or delete a set you already have.
+                </p>
+                <div className="chatgpt-data-state">
+                  <span>{dataAccess.gymLogEnabled ? "LOGGING ON" : "LOGGING OFF"}</span>
+                  <strong>
+                    {gymLogKey
+                      ? "Your new key is ready. Copy it now."
+                      : dataAccess.gymLogEnabled
+                        ? "A key is active. Turn it off to stop all logging."
+                        : "No gym log key is active."}
+                  </strong>
+                </div>
+                <div className="chatgpt-data-actions">
+                  {gymLogKey ? (
+                    <button onClick={() => void copyGymLogKey()} type="button">
+                      {gymLogStatus === "copied" ? "KEY COPIED ✓" : "COPY GYM LOG KEY"}
+                    </button>
+                  ) : (
+                    <button onClick={() => void updateGymLogAccess("POST")} disabled={gymLogStatus === "saving"} type="button">
+                      {dataAccess.gymLogEnabled ? "REPLACE GYM LOG KEY" : "CREATE GYM LOG KEY"}
+                    </button>
+                  )}
+                  {dataAccess.gymLogEnabled ? (
+                    <button onClick={() => void updateGymLogAccess("DELETE")} disabled={gymLogStatus === "saving"} type="button">
+                      TURN OFF LOGGING
+                    </button>
+                  ) : null}
+                </div>
+                {gymLogStatus === "error" ? (
+                  <p className="profile-share-error">Could not update the gym log key. Please try again.</p>
+                ) : null}
+              </div>
+            ) : null}
             <Link className="profile-directory-link" href="/profiles">VIEW PUBLIC PROFILES →</Link>
           </section>
         </div>

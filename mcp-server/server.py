@@ -1,4 +1,4 @@
-"""Read-only MCP access to The Full Week's opt-in public profiles."""
+"""MCP access to The Full Week: public profiles, and optional private reads and add-only gym logging."""
 import os
 import logging
 import re
@@ -8,7 +8,7 @@ from datetime import date, timedelta
 import httpx
 from trends import compute_trends
 from fastmcp import FastMCP
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 API = "https://the-full-week.vercel.app"
 mcp = FastMCP(
@@ -57,6 +57,9 @@ async def get_profile(
 
 SECRET_PATH = os.environ.get("MCP_SECRET_PATH", "")
 DATA_TOKEN = os.environ.get("FULLWEEK_DATA_TOKEN", "")
+LOG_TOKEN = os.environ.get("FULLWEEK_LOG_TOKEN", "").strip()
+if LOG_TOKEN and not SECRET_PATH:
+    raise ValueError("FULLWEEK_LOG_TOKEN must never be set on the public server")
 if SECRET_PATH:
     if not re.fullmatch(r"/mcp-[A-Za-z0-9_-]{32,}", SECRET_PATH):
         raise ValueError("MCP_SECRET_PATH must be /mcp- followed by at least 32 URL-safe characters")
@@ -141,6 +144,35 @@ if SECRET_PATH:
         except ValueError:
             raise ValueError("week_start must be a Monday in YYYY-MM-DD format") from None
         return await private_feed("all", week_start, (start + timedelta(days=6)).isoformat())
+
+    if LOG_TOKEN:
+        class GymSet(BaseModel):
+            model_config = {"extra": "forbid"}
+            reps: Annotated[int, Field(ge=1, le=200, description="Reps done")]
+            kg: Annotated[float | None, Field(ge=0, le=500, description="Weight in kg. Leave out for exercises logged in reps only.")] = None
+
+        @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False})
+        async def log_my_sets(
+            date_done: Annotated[str, Field(description="Date the sets were done, YYYY-MM-DD, UK time. Today or the last 7 days only.")],
+            exercise: Annotated[str, Field(min_length=1, max_length=100, description="Exercise name as it appears in the week's plan, or an id from a previous reply's choices")],
+            sets: Annotated[list[GymSet], Field(min_length=1, max_length=6, description="The sets in the order they were done")],
+            first_set: Annotated[int, Field(ge=1, le=6, description="Number of the first set sent. Use 1 unless earlier sets of this exercise are already logged.")] = 1,
+        ) -> dict:
+            """Add gym sets the user says they did to their own training log. Only use this when the user asks for sets to be logged, with the numbers they gave. It can only add: sets already logged are never changed or deleted, and then nothing is saved. If the name is unclear, it saves nothing and returns choices; ask the user when it is not obvious which one they mean."""
+            payload = {
+                "date": date_done, "exercise": exercise, "firstSet": first_set,
+                "sets": [item.model_dump(exclude_none=True) for item in sets],
+            }
+            try:
+                response = await http.post("/api/gym-log", json=payload, headers={"Authorization": f"Bearer {LOG_TOKEN}"})
+                result = response.json()
+            except (httpx.HTTPError, ValueError):
+                raise RuntimeError("No clear answer from The Full Week. Check get_my_strength before trying again.") from None
+            if response.status_code == 404:
+                raise RuntimeError("Gym logging is turned off, or its key was replaced")
+            if response.status_code not in (200, 400, 409):
+                raise RuntimeError("The Full Week could not save the sets. Check get_my_strength before trying again.")
+            return result
 
 if __name__ == "__main__":
     mcp.run(transport="http", host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), path=SECRET_PATH or "/mcp", show_banner=False, log_level="WARNING", uvicorn_config={"access_log": False})

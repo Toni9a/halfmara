@@ -1,6 +1,6 @@
 # tonihealth-mcp
 
-A read-only Streamable HTTP MCP server for The Full Week. Public mode reads profiles whose owners have enabled sharing. Private mode also reads the connected account's daily health, nutrition, workouts, and weekly training from an authenticated feed.
+A Streamable HTTP MCP server for The Full Week. Everything is read-only except `log_my_sets`, which only adds gym sets and is off unless its own key is set. Public mode reads profiles whose owners have enabled sharing. Private mode also reads the connected account's daily health, nutrition, workouts, and weekly training from an authenticated feed.
 
 The profile response contains at most 16 recent weeks, 12 exercise series and 30 recent runs; its totals cover those returned records, not necessarily all-time activity. The directory's counts have different coverage, matching the public website.
 
@@ -49,6 +49,20 @@ gcloud run deploy tonihealth-mcp --source . --project tonihealth-mcp --region us
 ```
 
 The connector URL is the Cloud Run service URL followed by the secret path. Before enabling connector traffic, verify that the default path returns 404 and that all private tools work through the secret path.
+
+### Gym logging
+
+`log_my_sets` posts to `/api/gym-log` with `FULLWEEK_LOG_TOKEN`, a separate key made in Full Week under **Share → Create Gym Log Key**. It can only add sets dated today or in the last 7 days. A set that is already saved is never changed or deleted, the key reads nothing except the sets of the exercise it just logged, and the read-only link and MCP token cannot write. Turn it off in the same menu.
+
+Anyone with the secret connector URL can use this tool, so a leaked URL would also let them add recent sets. Never set the key on the public service; the server refuses to start if you do.
+
+Copy the key in Share, then store it without printing it, let the runtime account read it and redeploy with it added to `--set-secrets`:
+
+```sh
+pbpaste | gcloud secrets create fullweek-log-token --project tonihealth-mcp --replication-policy automatic --data-file=-
+```
+
+`FULLWEEK_LOG_TOKEN=fullweek-log-token:latest` is the extra entry.
 
 ### Secret setup example
 

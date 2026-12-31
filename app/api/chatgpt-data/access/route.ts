@@ -4,6 +4,7 @@ import {
   hasActiveChatgptDataToken,
   revokeChatgptDataTokens,
   rotateChatgptDataToken,
+  type TokenPurpose,
 } from "@/lib/chatgpt-data-access";
 
 export const runtime = "nodejs";
@@ -12,18 +13,20 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return unauthorized();
-  const [enabled, connectorEnabled] = await Promise.all([
+  const [enabled, connectorEnabled, gymLogEnabled] = await Promise.all([
     hasActiveChatgptDataToken(user.id),
     hasActiveChatgptDataToken(user.id, "mcp"),
+    hasActiveChatgptDataToken(user.id, "log"),
   ]);
-  return NextResponse.json({ enabled, connectorEnabled });
+  return NextResponse.json({ enabled, connectorEnabled, gymLogEnabled });
 }
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return unauthorized();
-  if (new URL(request.url).searchParams.get("purpose") === "mcp") {
-    const token = await rotateChatgptDataToken(user.id, "mcp");
+  const purpose = readPurpose(request);
+  if (purpose !== "link") {
+    const token = await rotateChatgptDataToken(user.id, purpose);
     return NextResponse.json({ token }, { headers: { "Cache-Control": "no-store" } });
   }
   const token = await rotateChatgptDataToken(user.id);
@@ -36,9 +39,13 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const user = await getCurrentUser();
   if (!user) return unauthorized();
-  const purpose = new URL(request.url).searchParams.get("purpose") === "mcp" ? "mcp" : "link";
-  await revokeChatgptDataTokens(user.id, purpose);
+  await revokeChatgptDataTokens(user.id, readPurpose(request));
   return NextResponse.json({ enabled: false });
+}
+
+function readPurpose(request: Request): TokenPurpose {
+  const purpose = new URL(request.url).searchParams.get("purpose");
+  return purpose === "mcp" || purpose === "log" ? purpose : "link";
 }
 
 function unauthorized() {
